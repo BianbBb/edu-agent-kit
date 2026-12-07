@@ -36,7 +36,7 @@ interface Option {
 
 /** 老师只认名字：模型 ID 藏在高级设置里，这里给三档白话说清差别 */
 const MODELS: Option[] = [
-  { id: 'doubao-seed-2-1-pro-260915', name: '聪明版', desc: '复杂题、长解释，回答最细' },
+  { id: 'doubao-seed-2-1-pro-260915', name: '深度版', desc: '复杂题、长解释，回答最细' },
   { id: 'doubao-seed-2-1-lite-260915', name: '均衡版', desc: '日常答疑够用，速度与质量平衡' },
   { id: 'doubao-seed-2-1-turbo-260628', name: '极速版', desc: '最快最省，适合全班轮流提问' },
 ]
@@ -204,7 +204,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
         <div class="cards" role="radiogroup">${cards}</div>
       </div>
       <details class="fold">
-        <summary>高级设置（一般不用动）</summary>
+        <summary>高级设置</summary>
         <div class="field">
           <label>模型 ID</label>
           <input name="llm.model" value="${esc(c.llm.model)}" list="ea-models" spellcheck="false" autocomplete="off">
@@ -261,7 +261,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
         <div class="hint">${heads[mode] || heads.auto}</div>
       </div>
       ${volcFields}
-      <div class="testline"><button class="btn" data-act="speak-test">试听一句</button><span class="result"></span></div>
+      <div class="testline" style="margin-top:14px"><button class="btn" data-act="speak-test">试听一句</button><span class="result">听一听这台电脑读得清不清楚</span></div>
       ${toggleRow('voice.autoRead', '自动朗读回复', '回答完就念出来，教室里不用盯屏幕', c.voice.autoRead)}
       <div class="field" style="margin-top:12px">
         <label>语速</label>
@@ -304,7 +304,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
           <button class="btn" data-act="pick">在页面上点选</button>
           <input name="behavior.contextSelector" value="${esc(c.behavior.contextSelector)}" placeholder="不限（读整页）" spellcheck="false" style="flex:1;min-width:0">
         </div>
-        <div class="hint">点「在页面上点选」，把鼠标移到页面正文上，点一下就选中那一块；助教只读那一块的文字。</div>
+        <div class="hint">点一下按钮，再在页面上点你想让我读的那块。</div>
       </div>
       ${toggleRow('behavior.socratic', '苏格拉底式', '先给提示，不直接报答案', c.behavior.socratic)}
       ${toggleRow('behavior.allowGeneral', '允许聊课外话题', '关掉后跑题会被拉回本课', c.behavior.allowGeneral)}
@@ -488,7 +488,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
       if (kind === 'llm') {
         await testLLM(draft)
         out.classList.add('ok')
-        out.textContent = '通了'
+        out.innerHTML = icons.check
       } else {
         const health = await checkWorker(draft.voice.workerUrl)
         out.classList.add('ok')
