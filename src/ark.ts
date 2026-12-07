@@ -1,6 +1,10 @@
 import type { AgentConfig } from './types'
 
 const ARK_HOST = 'ark.cn-beijing.volces.com'
+const DEEPSEEK_HOST = 'api.deepseek.com'
+
+/** 两家都认 {thinking:{type}}；自建兼容端点不认，传了会 400 */
+const supportsThinking = (url: string): boolean => url.includes(ARK_HOST) || url.includes(DEEPSEEK_HOST)
 
 export interface Turn {
   role: 'system' | 'user' | 'assistant'
@@ -62,8 +66,7 @@ export async function streamChat(
     temperature: cfg.llm.temperature,
   }
   if (cfg.llm.maxTokens) body.max_tokens = cfg.llm.maxTokens
-  // 只有方舟自家接口认 thinking；自建兼容端点传了会 400。
-  if (url.includes(ARK_HOST)) body.thinking = { type: cfg.llm.thinking ? 'enabled' : 'disabled' }
+  if (supportsThinking(url)) body.thinking = { type: cfg.llm.thinking ? 'enabled' : 'disabled' }
 
   let res: Response
   try {
@@ -189,7 +192,7 @@ export async function chatOnce(cfg: AgentConfig, turns: Turn[], signal?: AbortSi
         temperature: 0.6,
         max_tokens: 200,
         stream: false,
-        ...(url.includes(ARK_HOST) ? { thinking: { type: 'disabled' } } : {}),
+        ...(supportsThinking(url) ? { thinking: { type: 'disabled' } } : {}),
       }),
       signal,
     })

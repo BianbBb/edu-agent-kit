@@ -29,6 +29,7 @@
   appearance:{ accent, position: 'right'|'left', theme, layout, density },
   quickPrompts: string[],   // 手写则优先，留空则由模型生成
   quickCount: number        // 0–4，0 表示不显示
+  quickPrompts: string[]    // 无 Key 时的兜底问题；有 Key 后被模型生成的结果覆盖
 }
 ```
 

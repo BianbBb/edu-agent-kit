@@ -23,7 +23,7 @@
 | `context-selector` | CSS 选择器 | 整页 | 助教能读到哪一块的正文 |
 | `worker-url` | HTTPS 地址 | — | 语音服务地址。做模板的人写死一次，之后这套模板的每个页面自动用火山语音，老师和学生都不用填 |
 | `config` | JSON 文件路径 | — | 默认配置，可被设置面板覆盖 |
-| `quick-count` | `0`–`4` | `3` | 输入框上方由模型现拟的推荐问题条数，`0` 关掉 |
+| `quick-count` | `0`–`4` | `3` | 输入框上方的推荐问题条数，`0` 关掉；每轮对话后由模型重拟 |
 | `open` | 布尔属性 | — | 出现时直接展开 |
 
 ## 换模型商
@@ -33,11 +33,11 @@
 | | 火山方舟 | DeepSeek |
 | --- | --- | --- |
 | 接口 | `https://ark.cn-beijing.volces.com/api/v3` | `https://api.deepseek.com/v1` |
-| 模型 | `doubao-seed-2-1-{pro,lite,turbo}-2609xx` | `deepseek-chat` / `deepseek-reasoner` |
+| 模型 | `doubao-seed-2-1-{pro,lite,turbo}-2609xx` | `deepseek-flash` / `deepseek-v4-pro` |
 | 前置 | 实名认证 + 在「开通管理」开通模型 | 注册后充值即可，不用实名、不用开通 |
 | 语音 | 朗读/识别都用这把 Key | Key 只管对话，朗读要另配方舟 Key 或 Worker |
 
-也可以写死在页面上：`<edu-agent provider="deepseek"></edu-agent>`，或在 `config.json` 里写 `llm: { provider: "deepseek", model: "deepseek-chat" }`。
+也可以写死在页面上：`<edu-agent provider="deepseek"></edu-agent>`，或在 `config.json` 里写 `llm: { provider: "deepseek", model: "deepseek-flash" }`。
 
 ## JS 方法
 
@@ -74,7 +74,8 @@ agent.configure({
     socratic: true,            // 先给提示、不直接报答案
     allowGeneral: false        // 只聊这节课，跑题就拉回来
   },
-  quickCount: 3              // 对话框上沿摆几条快捷问题，0–4；内容由模型按这节课生成
+  quickCount: 3,             // 每轮对话后重拟几条推荐问题，0–4
+  quickPrompts: ['第二段在说什么', 'contagious 什么意思', '作者是什么态度'] // 没有 Key 时的兜底
 })
 ```
 
