@@ -1,6 +1,7 @@
 import type { AgentConfig } from '../types'
 import { toSpeechText } from '../markdown'
 import { splitSentences } from '../prompt'
+import { useVolc } from '../config'
 
 export type SpeakState = 'idle' | 'speaking'
 
@@ -58,6 +59,10 @@ export class Speaker {
 
     const cfg = this.getCfg()
     if (cfg.voice.mode === 'off') return
+    if (cfg.voice.mode === 'volc' && !cfg.voice.workerUrl) {
+      this.onerror?.('还没填语音服务地址：设置里填一下，或换成浏览器自带')
+      return
+    }
     const speech = toSpeechText(text)
     if (!speech) return
     const sentences = splitSentences(speech)
@@ -66,7 +71,7 @@ export class Speaker {
     const run = ++this.runId
     this.setState('speaking')
     try {
-      if (cfg.voice.mode === 'volc' && cfg.voice.workerUrl) {
+      if (useVolc(cfg.voice)) {
         await this.speakVolc(cfg, sentences, run)
       } else {
         await this.speakBrowser(sentences, cfg.voice.speed, run)

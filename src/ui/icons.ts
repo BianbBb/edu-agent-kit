@@ -20,3 +20,9 @@ export const icons = {
   upload: svg('<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>'),
   key: svg('<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M17 5l2 2M19 7l2 2"/>'),
 }
+
+/** 没上传头像时的默认头像：陶土底 + 米白四角星，三套主题下都清楚。 */
+const AVATAR_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#B4613C"/>' +
+  '<path d="M20 8l2.9 8.1 8.1 2.9-8.1 2.9L20 31l-2.9-8.1L9 20l8.1-2.9z" fill="#FBF6EE"/></svg>'
+export const defaultAvatar = `data:image/svg+xml,${encodeURIComponent(AVATAR_SVG)}`

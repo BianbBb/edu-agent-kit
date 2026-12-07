@@ -1,4 +1,4 @@
-import type { AgentConfig, ConfigPatch, Density, Layout, ThemeName, VoiceMode } from './types'
+import type { AgentConfig, ConfigPatch, Density, Layout, ThemeName, VoiceConfig, VoiceMode } from './types'
 
 export const CFG_KEY = 'edu-agent:config:v1'
 /** 连接类设置（密钥、模型、语音）跨页面共用；人设与外观按页面分别存 */
@@ -9,6 +9,12 @@ export const DEFAULT_MODEL = 'doubao-seed-2-1-pro-260915'
 export const ARK_BASE = 'https://ark.cn-beijing.volces.com/api/v3'
 export const DEFAULT_VOICE = 'zh_female_tianmeitaozi_mars_bigtts'
 
+/** 填了服务地址、且没关掉，就走火山；auto 也按这个判断。 */
+export function useVolc(voice: VoiceConfig): boolean {
+  if (voice.mode === 'off' || voice.mode === 'browser') return false
+  return Boolean(voice.workerUrl.trim())
+}
+
 export function defaultConfig(): AgentConfig {
   return {
     llm: {
@@ -18,7 +24,7 @@ export function defaultConfig(): AgentConfig {
       temperature: 0.7,
     },
     voice: {
-      mode: 'browser',
+      mode: 'auto',
       workerUrl: '',
       appId: '',
       apiKey: '',
@@ -55,7 +61,7 @@ export function defaultConfig(): AgentConfig {
 const LAYOUTS: Layout[] = ['floating', 'sidebar', 'inline']
 const THEMES: ThemeName[] = ['warm', 'ink', 'lab']
 const DENSITIES: Density[] = ['auto', 'compact', 'comfortable']
-const VOICE_MODES: VoiceMode[] = ['browser', 'volc', 'off']
+const VOICE_MODES: VoiceMode[] = ['auto', 'browser', 'volc', 'off']
 
 function pick<T extends string>(value: unknown, allowed: T[], fallback: T): T {
   return typeof value === 'string' && (allowed as string[]).includes(value) ? (value as T) : fallback

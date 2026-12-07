@@ -12,10 +12,11 @@ import { chatOnce, streamChat } from './ark'
 import { buildTurns, readPageContext } from './prompt'
 import { escapeHtml, renderMarkdown } from './markdown'
 import { CSS } from './ui/styles'
-import { icons } from './ui/icons'
+import { defaultAvatar, icons } from './ui/icons'
 import { createSettings, type SettingsHandle } from './ui/settings'
 import { Recorder } from './voice/recorder'
 import { BrowserASR, browserAsrAvailable, transcribeVolc } from './voice/asr'
+import { useVolc } from './config'
 import { Speaker } from './voice/tts'
 
 const uid = (): string =>
@@ -39,9 +40,9 @@ const TEMPLATE = `
       <button class="icon" data-act="settings" aria-label="设置">${icons.gear}</button>
       <button class="icon" data-act="close" aria-label="收起">${icons.close}</button>
     </header>
-    <div class="quickbar" hidden></div>
     <div class="log" role="log" aria-live="polite"></div>
     <button class="jump" data-act="jump" hidden>回到底部</button>
+    <div class="quickbar" hidden></div>
     <div class="composer">
       <div class="recbar" hidden>
         <span class="rec-time">0.0s</span>
@@ -64,7 +65,19 @@ const TEMPLATE = `
 
 export class EduAgentElement extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ['layout', 'theme', 'density', 'position', 'accent', 'name', 'greeting', 'context-selector', 'config', 'open']
+    return [
+      'layout',
+      'theme',
+      'density',
+      'position',
+      'accent',
+      'name',
+      'greeting',
+      'context-selector',
+      'worker-url',
+      'config',
+      'open',
+    ]
   }
 
   private cfg: AgentConfig = defaultConfig()
@@ -318,6 +331,9 @@ export class EduAgentElement extends HTMLElement {
     if (greeting) this.cfg.persona.greeting = greeting
     const contextSelector = this.getAttribute('context-selector')
     if (contextSelector !== null) this.cfg.behavior.contextSelector = contextSelector
+    // 做网页的人把语音服务地址写死在标签上，老师和学生都不用管这一项
+    const workerUrl = this.getAttribute('worker-url')
+    if (workerUrl) this.cfg.voice.workerUrl = workerUrl.replace(/\/+$/, '')
     if (Object.keys(patch).length) this.cfg = merge(this.cfg, { appearance: patch })
   }
 
@@ -336,8 +352,8 @@ export class EduAgentElement extends HTMLElement {
     if (a.layout === 'inline') this.wrap.dataset.open = 'true'
 
     this.nameEl.textContent = this.cfg.persona.name || '助教'
-    this.avatarEl.textContent = this.cfg.persona.avatar ? '' : (this.cfg.persona.name || '助').slice(0, 1)
-    this.avatarEl.style.backgroundImage = this.cfg.persona.avatar ? `url("${this.cfg.persona.avatar}")` : ''
+    this.avatarEl.textContent = ''
+    this.avatarEl.style.backgroundImage = `url("${this.cfg.persona.avatar || defaultAvatar}")`
     this.input.placeholder = this.cfg.persona.placeholder
     this.foot.hidden = Boolean(this.cfg.llm.apiKey)
     this.foot.textContent = '未配置模型密钥 · 点右上角设置'
@@ -679,7 +695,12 @@ export class EduAgentElement extends HTMLElement {
     this.speaker.stop()
     this.speakingId = null
 
-    if (this.cfg.voice.mode === 'browser') {
+    if (this.cfg.voice.mode === 'volc' && !this.cfg.voice.workerUrl.trim()) {
+      this.toast('还没填语音服务地址：设置里填一下，或改用浏览器自带')
+      return
+    }
+
+    if (!useVolc(this.cfg.voice)) {
       if (!browserAsrAvailable()) {
         this.toast('这个浏览器不支持语音识别，请在设置里改用火山语音')
         return
@@ -731,7 +752,7 @@ export class EduAgentElement extends HTMLElement {
 
   private stopRecording(): void {
     if (this.recState !== 'recording') return
-    if (this.cfg.voice.mode === 'browser') {
+    if (!useVolc(this.cfg.voice)) {
       this.asr.stop()
       this.setState('idle')
       return
