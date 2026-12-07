@@ -28,6 +28,16 @@
 
 完整的可改模板在 [`templates/starter/`](templates/starter/)，或者下载 [edu-agent-kit.zip](edu-agent-kit.zip) 解压双击。
 
+## 三种用法
+
+| 你是谁 | 怎么做 |
+| --- | --- |
+| 老师，只想用 | 下载 [edu-agent-kit.zip](edu-agent-kit.zip) → 解压 → 双击 `demo/index.html` 看效果，把 `templates/starter/` 里的两个文件拷进自己的课件 |
+| 想让 AI 帮你接 | 把 [`docs/agent-prompt.md`](docs/agent-prompt.md) 里的那段话连同仓库地址发给 AI |
+| 想改源码 | `pnpm install && pnpm dev`，改完 `pnpm build` 会同步到 `demo/` 和 `templates/starter/` |
+
+维护者要发到 GitHub（仓库、在线演示页、Release 附件）的完整步骤在 [`docs/publish.md`](docs/publish.md)。
+
 ## 让 AI 帮你接（复制一段话）
 
 不想自己改 HTML：把这段丢给 Cursor / Claude Code / Trae，再补上仓库地址，它会把文件放好、选好主题、加好标签。
