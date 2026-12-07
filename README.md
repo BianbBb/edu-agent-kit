@@ -36,7 +36,9 @@
 | 想让 AI 帮你接 | 把 [`docs/agent-prompt.md`](docs/agent-prompt.md) 里的那句话发给 WorkBuddy / Cursor / Claude Code，它会 clone 仓库、读 `AGENTS.md` 自己接 |
 | 想改源码 | `pnpm install && pnpm dev`，改完 `pnpm build` 会同步到 `demo/` 和 `templates/starter/` |
 
-维护者要发到 GitHub（仓库、在线演示页、Release 附件）的完整步骤在 [`docs/publish.md`](docs/publish.md)。
+**在线演示**：<https://bianbbb.github.io/edu-agent-kit/demo/> · **下载整包**：<https://github.com/BianbBb/edu-agent-kit/releases/latest/download/edu-agent-kit.zip> · **一行引用**：`<script src="https://cdn.jsdelivr.net/gh/BianbBb/edu-agent-kit@v1.0.0/dist/edu-agent.js" defer></script>`
+
+仓库已经建好，发布流程留在 [`docs/publish.md`](docs/publish.md)，以后改完代码照它更新一版。
 
 ## 让 AI 帮你接（一句话）
 

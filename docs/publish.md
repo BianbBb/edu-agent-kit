@@ -7,7 +7,7 @@
 | 用途 | 长什么样 | 谁来改 |
 | --- | --- | --- |
 | 仓库首页 | `https://github.com/<你的用户名>/edu-agent-kit` | 你 |
-| 在线演示 | `https://<你的用户名>.github.io/edu-agent-kit/demo/` | 自动 |
+| 在线演示 | `https://bianbbb.github.io/edu-agent-kit/demo/` | 自动 |
 | 下载包 | 仓库首页右侧 **Releases** 里的 `edu-agent-kit.zip` | 你每次发版时传 |
 
 三个都没建之前，第一个要解决的是「把本机的文件夹变成 GitHub 仓库」。

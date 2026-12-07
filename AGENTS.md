@@ -26,7 +26,7 @@
 1. 从仓库取 `dist/edu-agent.js`，放到老师页面能引用的位置。
    - 单文件课件：放在 `index.html` 同一目录。
    - 框架项目：放 `public/` 下，用绝对路径 `/edu-agent.js` 引用。
-   - 线上固定地址（仓库已发版时）：`https://cdn.jsdelivr.net/gh/<用户名>/edu-agent-kit@<tag>/dist/edu-agent.js`。
+   - 线上固定地址：`https://cdn.jsdelivr.net/gh/BianbBb/edu-agent-kit@v1.0.0/dist/edu-agent.js`（换版本时改 tag）。注意 jsDelivr 缓存一天，调试时用本地文件。
 2. 在 `</body>` 之前加两行：
 
 ```html

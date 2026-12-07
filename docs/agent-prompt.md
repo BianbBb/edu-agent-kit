@@ -16,7 +16,7 @@
 ## 二、把这句话发给 WorkBuddy（或任何 AI 编程助手）
 
 ```text
-克隆这个仓库：https://github.com/<你的用户名>/edu-agent-kit
+克隆这个仓库：https://github.com/BianbBb/edu-agent-kit
 
 然后按仓库里的 AGENTS.md，把教学助教接到我的网页里：<我的页面路径，或页面地址>
 
