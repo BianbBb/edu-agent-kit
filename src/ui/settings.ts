@@ -287,7 +287,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
         ? '用方舟的语音模型（和文字对话同一个 Key）；服务不通时退回火山 Worker。'
         : '用方舟的语音模型，和文字对话同一个 Key，不用另配服务；没填 Key 时先用浏览器自带。',
       volc: '走自建的 Worker，用豆包语音 3.0 的音色和流式识别；要先部署 server/worker。',
-      browser: '用浏览器自带的识别与朗读，音色取决于这台电脑装的中文语音包。',
+      browser: '用浏览器自带的识别与朗读。没声音就换 Edge 打开，或在系统里装中文语音包。',
       off: '语音输入与朗读都已关闭，只保留文字对话。',
     }
     const volcFields = `<details class="fold"${mode === 'volc' && !volcReady ? ' open' : ''}>
