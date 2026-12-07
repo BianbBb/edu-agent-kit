@@ -21,6 +21,10 @@
 
 ![助教在课件里的样子](docs/preview.png)
 
+| 设置 · 初级（老师看的） | 设置 · 外观（按钮组 + 取色） |
+| --- | --- |
+| ![模型与 Key](docs/settings-model.png) | ![主题与主色](docs/settings-look.png) |
+
 完整的可改模板在 [`templates/starter/`](templates/starter/)，或者下载 [edu-agent-kit.zip](edu-agent-kit.zip) 解压双击。
 
 ## 能做什么
