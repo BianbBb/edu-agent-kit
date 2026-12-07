@@ -64,8 +64,8 @@ const PROVIDERS: Provider[] = [
     keyPlace: 'DeepSeek 开放平台',
     keyPlaceholder: '粘贴 DeepSeek 的 sk-… Key',
     models: [
-      { id: 'deepseek-chat', name: '深度对话', desc: '快、便宜，适合日常答疑' },
-      { id: 'deepseek-reasoner', name: '深度推理', desc: '先推理再答，难题更准，慢一些' },
+      { id: 'deepseek-flash', name: '极速对话', desc: '快、便宜，适合日常答疑' },
+      { id: 'deepseek-v4-pro', name: '深度推理', desc: '先推理再答，难题更准，慢一些' },
     ],
   },
 ]
@@ -261,7 +261,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
           <label>模型 ID</label>
           <input name="llm.model" value="${esc(c.llm.model)}" list="ea-models" spellcheck="false" autocomplete="off">
           <datalist id="ea-models">${PROVIDERS.flatMap((p) => p.models).map((m) => `<option value="${m.id}">${m.name}</option>`).join('')}</datalist>
-          <div class="hint">模型的准确名字，形如 ${provider.id === 'deepseek' ? 'deepseek-chat' : 'doubao-seed-…'}</div>
+          <div class="hint">模型的准确名字，形如 ${provider.id === 'deepseek' ? 'deepseek-flash' : 'doubao-seed-…'}</div>
         </div>
         ${field('接口地址', textInput('llm.baseUrl', c.llm.baseUrl, provider.baseUrl))}
         <div class="field">
@@ -269,11 +269,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
           ${range('llm.temperature', c.llm.temperature, 0, 1, 0.1, '稳妥', '发散')}
           <div class="hint">偏左更稳、更像标准答案；偏右更活泼。教学答疑建议偏左。</div>
         </div>
-        ${
-          provider.id === 'ark'
-            ? toggleRow('llm.thinking', '先想再答', '回答前先推理一遍，复杂题更稳，但要多等十几秒', c.llm.thinking)
-            : ''
-        }
+        ${toggleRow('llm.thinking', '先想再答', '回答前先推理一遍，复杂题更稳，但要多等十几秒', c.llm.thinking)}
       </details>
     </section>`
   }

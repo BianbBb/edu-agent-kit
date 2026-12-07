@@ -359,7 +359,7 @@ export class EduAgentElement extends HTMLElement {
       this.cfg.llm.provider = provider
       this.cfg.llm.baseUrl =
         provider === 'deepseek' ? 'https://api.deepseek.com/v1' : 'https://ark.cn-beijing.volces.com/api/v3'
-      if (!sameFamily) this.cfg.llm.model = provider === 'deepseek' ? 'deepseek-chat' : 'doubao-seed-2-1-lite-260915'
+      if (!sameFamily) this.cfg.llm.model = provider === 'deepseek' ? 'deepseek-flash' : 'doubao-seed-2-1-lite-260915'
     }
     // 做网页的人把语音服务地址写死在标签上，老师和学生都不用管这一项
     const workerUrl = this.getAttribute('worker-url')
@@ -429,6 +429,7 @@ export class EduAgentElement extends HTMLElement {
     this.controller = controller
     this.streamingId = bot.id
     this.setBusy(true)
+    this.renderQuick()
 
     const history = this.messages.filter((m) => m.id !== bot.id && m.status !== 'error')
     const turns = buildTurns(this.cfg, history, readPageContext(this.cfg, document))
@@ -458,6 +459,7 @@ export class EduAgentElement extends HTMLElement {
       this.renderLog()
       this.persist()
       this.setBusy(false)
+      if (bot.status === 'done' || bot.status === 'stopped') void this.refreshQuick()
       if (bot.status === 'done' && this.cfg.voice.autoRead && this.cfg.voice.mode !== 'off') {
         this.speakMessage(bot)
       }
@@ -569,8 +571,7 @@ export class EduAgentElement extends HTMLElement {
   }
 
   private renderQuick(): void {
-    const answered = this.messages.some((m) => m.role === 'user')
-    const show = !answered && this.quickItems.length > 0
+    const show = !this.streamingId && this.quickItems.length > 0
     this.quickEl.hidden = !show
     this.quickEl.innerHTML = show
       ? this.quickItems
@@ -579,7 +580,7 @@ export class EduAgentElement extends HTMLElement {
       : ''
   }
 
-  /** 手写的优先；否则先摆兜底问题，再让模型按本课内容生成真正的 */
+  /** 首屏：手写 > 缓存 > 兜底，有 Key 时再让模型按本课内容重拟 */
   private resetQuick(): void {
     const manual = this.cfg.quickPrompts.slice(0, 4)
     const n = Math.round(this.cfg.quickCount)
@@ -601,39 +602,66 @@ export class EduAgentElement extends HTMLElement {
     }
     this.quickItems = this.fallbackQuick(n)
     this.renderQuick()
-    if (this.cfg.llm.apiKey) void this.generateQuick(n)
+    if (this.cfg.llm.apiKey) void this.generateQuick(n, false)
   }
 
-  private async generateQuick(n: number): Promise<void> {
+  /** 每轮对话结束后重拟，跟着学生刚问的那句走 */
+  private async refreshQuick(): Promise<void> {
+    const n = Math.round(this.cfg.quickCount)
+    if (!n) {
+      this.quickItems = []
+      this.renderQuick()
+      return
+    }
+    if (!this.cfg.llm.apiKey) {
+      if (!this.quickItems.length) {
+        this.quickItems = this.cfg.quickPrompts.length ? this.cfg.quickPrompts.slice(0, n) : this.fallbackQuick(n)
+      }
+      this.renderQuick()
+      return
+    }
+    await this.generateQuick(n, true)
+  }
+
+  /** followUp=false 是首屏（按整页拟），true 是每轮对话后（接着刚才那句拟） */
+  private async generateQuick(n: number, followUp: boolean): Promise<void> {
     const token = ++this.quickToken
+    const lastUser = [...this.messages].reverse().find((m) => m.role === 'user')
+    const lastBot = [...this.messages].reverse().find((m) => m.role === 'assistant' && m.content)
     try {
-      const page = readPageContext(this.cfg, document).slice(0, 1200)
+      const page = readPageContext(this.cfg, document).slice(0, followUp ? 800 : 1200)
+      const said = followUp
+        ? `学生刚问：${(lastUser?.content || '').slice(0, 120)}
+助教刚答：${(lastBot?.content || '').replace(/[#*>`]/g, '').slice(0, 400)}`
+        : ''
       const text = await chatOnce(this.cfg, [
         {
           role: 'system',
           content:
-            '你在给一节课堂网页拟"学生最可能点的问题"。只输出问题本身：每行一条，不要编号、不要引号、不要解释，每条不超过 14 个字。',
+            '你在给一节课堂网页拟"学生接下来最可能点的问题"。只输出问题本身：每行一条，不要编号、不要引号、不要解释，每条不超过 14 个字。',
         },
         {
           role: 'user',
           content: `学段：${this.cfg.behavior.gradeLevel}；学科：${this.cfg.behavior.subject || '未填'}；本课要点：${
             this.cfg.behavior.courseContext || '未填'
           }；页面文字：${page}
-
-请给出 ${n} 条学生看完这一页最想问的问题。`,
+${said ? `\n${said}\n` : ''}
+请给出 ${n} 条${followUp ? '这名学生接下来会追问' : '学生看完这一页最想问'}的问题。`,
         },
       ])
-      const items = text
+      const lines = text
         .split(/\r?\n/)
-        .map((line) => line.replace(/^[\s\d.、)）\-*]+/, '').replace(/^["'“”]|["'“”]$/g, '').trim())
+        .map((line) => line.replace(/^[\s\d.、)）\-*>#]+/, '').replace(/^["'“”]|["'“”]$/g, '').trim())
         .filter(Boolean)
-        .slice(0, n)
+      // 只收问句；模型偶尔跑题或整段返回时，宁可用上一组也不要摆一行陈述句
+      const asked = lines.filter((line) => /[？?]$/.test(line))
+      const items = (asked.length ? asked : lines.filter((line) => line.length <= 20)).slice(0, n)
       if (token !== this.quickToken || !items.length) return
       this.quickItems = items
-      this.writeQuickCache(items)
+      if (!followUp) this.writeQuickCache(items)
       this.renderQuick()
     } catch {
-      /* 生成失败就用兜底问题，不打扰老师 */
+      /* 生成失败就保留上一组，不打扰老师 */
     }
   }
 
