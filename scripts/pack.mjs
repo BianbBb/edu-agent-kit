@@ -17,7 +17,7 @@ if (!existsSync(resolve(root, 'dist/edu-agent.js'))) {
 rmSync(stage, { recursive: true, force: true })
 mkdirSync(stage, { recursive: true })
 
-const items = ['README.md', 'templates', 'demo', 'docs', 'server']
+const items = ['README.md', 'AGENTS.md', 'llms.txt', 'templates', 'demo', 'docs', 'server']
 for (const item of items) {
   const from = resolve(root, item)
   if (existsSync(from)) cpSync(from, resolve(stage, item), { recursive: true })
