@@ -3,3 +3,7 @@ node_modules/
 demo-shot-*.png
 .DS_Store
 *.log
+edu-agent-kit.zip
+shot-*.png
+browser-screenshots/
+docs/_research-*
