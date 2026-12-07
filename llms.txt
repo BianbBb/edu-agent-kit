@@ -2,22 +2,28 @@
 
 > 教学网页用的 AI 助教自定义元素。单文件、零依赖、Shadow DOM 隔离，`file://` 可跑。
 
+**如果你是 AI 并被要求把它接入某个网页：按 `AGENTS.md` 执行，那是契约与验收清单；`README.md` 是写给人看的。**
+
 ## 一句话接入
 
 ```html
 <script src="edu-agent.js" defer></script>
-<edu-agent name="小助教" theme="warm" layout="floating" context-selector="main"></edu-agent>
+<edu-agent name="小助教" theme="warm" layout="floating" density="auto" context-selector="main"></edu-agent>
 ```
 
-## AI 助手接入说明
+## 接口
 
-- 详细提示词：docs/agent-prompt.md
-- 接口与行为规格：SPEC.md
-- 配置项：docs/integration.md
+- 文件：`dist/edu-agent.js`（IIFE，禁止 `type="module"`，无需构建工具）
+- 属性：`name` `theme(warm|ink|lab)` `layout(floating|sidebar|inline)` `density(auto|compact|comfortable)` `position(br|bl)` `accent` `context-selector` `provider(ark|deepseek)` `greeting` `worker-url` `config` `open`
+- 方法：`open()` `close()` `ask(text)` `clear()` `configure(patch)` `exportConfig()` `selfTest()`
+- 推荐问题：用 `configure({ quickCount: 3 })` 给条数，内容由模型按本课生成；没有手写问题数组
+- 密钥：只能由老师在页面齿轮里填，存 localStorage，不进 HTML、不进配置文件
+- 模型：火山方舟（豆包）或 DeepSeek，浏览器直连；方舟语音（朗读/识别）也用同一把 Key
 
-## 要点
+## 文档
 
-- 文件：dist/edu-agent.js（IIFE，无需构建工具）
-- 属性：name / theme(warm|ink|lab) / layout(floating|sidebar|inline) / density / accent / context-selector / quick-count / worker-url
-- 密钥：只在页面齿轮里填，存 localStorage，不进 HTML
-- 模型：火山方舟（豆包）或 DeepSeek，浏览器直连
+- 执行契约与验收：`AGENTS.md`
+- 接口与行为规格：`SPEC.md`
+- 老师的提示词：`docs/agent-prompt.md`
+- 配置项与皮肤：`docs/integration.md`
+- 语音排查：`docs/voice.md`

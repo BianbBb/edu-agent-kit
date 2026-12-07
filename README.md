@@ -33,24 +33,23 @@
 | 你是谁 | 怎么做 |
 | --- | --- |
 | 老师，只想用 | 下载 [edu-agent-kit.zip](edu-agent-kit.zip) → 解压 → 双击 `demo/index.html` 看效果，把 `templates/starter/` 里的两个文件拷进自己的课件 |
-| 想让 AI 帮你接 | 把 [`docs/agent-prompt.md`](docs/agent-prompt.md) 里的那段话连同仓库地址发给 AI |
+| 想让 AI 帮你接 | 把 [`docs/agent-prompt.md`](docs/agent-prompt.md) 里的那句话发给 WorkBuddy / Cursor / Claude Code，它会 clone 仓库、读 `AGENTS.md` 自己接 |
 | 想改源码 | `pnpm install && pnpm dev`，改完 `pnpm build` 会同步到 `demo/` 和 `templates/starter/` |
 
 维护者要发到 GitHub（仓库、在线演示页、Release 附件）的完整步骤在 [`docs/publish.md`](docs/publish.md)。
 
-## 让 AI 帮你接（复制一段话）
+## 让 AI 帮你接（一句话）
 
-不想自己改 HTML：把这段丢给 Cursor / Claude Code / Trae，再补上仓库地址，它会把文件放好、选好主题、加好标签。
+这个仓库按「给 AI 读」的规格写：WorkBuddy 这类助手 clone 下来会先读 [`AGENTS.md`](AGENTS.md)，里面是执行契约——接入步骤、参数怎么选、九条验收清单、以及必须由老师亲手做的那几步。`README.md` 只写给人看。
 
 ```text
-请给这个教学网页加一个教学智能体，组件来自开源项目 edu-agent-kit：<仓库地址>。
-把 dist/edu-agent.js 复制到页面同级目录，在 </body> 前加 <script src="edu-agent.js" defer></script>
-和 <edu-agent name="小助教" theme="warm" layout="floating" context-selector="main"></edu-agent>。
-主题按页面气质选（白底暖色 warm / 宣纸墨绿 ink / 深色理科 lab），长文用 layout="sidebar"。
-不要写任何 API Key；交付时告诉我点右下角齿轮自己填。改完自检：悬浮球在、开场白和三条推荐在、发一句能流式回。
+克隆 {仓库地址}，按 AGENTS.md 把这个助教接到我的网页 {页面路径}。
+我没有 API Key，先告诉我要申请哪一个；接完按第六节逐条验收，把要我亲手做的步骤列出来。
 ```
 
-完整规则、AI 容易踩的六个坑、验收清单见 [`docs/agent-prompt.md`](docs/agent-prompt.md)；仓库根还有给 AI 读的 [`llms.txt`](llms.txt) 与 [`AGENTS.md`](AGENTS.md)。
+需要老师提前准备的只有一件事：一个火山方舟（或 DeepSeek）的 API Key。完整说明见 [`docs/agent-prompt.md`](docs/agent-prompt.md)。
+
+AI 容易踩的六个坑、兜底做法见 [`docs/agent-prompt.md`](docs/agent-prompt.md)；仓库根另有给 AI 读的 [`llms.txt`](llms.txt) 与 [`AGENTS.md`](AGENTS.md)。
 
 ## 能做什么
 
