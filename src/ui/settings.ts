@@ -233,6 +233,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
         </div>
       </div>
       ${field('API Key', textInput('llm.apiKey', c.llm.apiKey, provider.keyPlaceholder, 'password'))}
+      <div class="testline"><button class="btn" data-test="llm">测试连接</button><span class="result"></span></div>
       <details class="fold">
         <summary>还没有 Key？${provider.id === 'deepseek' ? '两步' : '三步'}拿到</summary>
         ${
@@ -274,7 +275,6 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
             : ''
         }
       </details>
-      <div class="testline"><button class="btn" data-test="llm">测试连接</button><span class="result"></span></div>
     </section>`
   }
 

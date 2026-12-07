@@ -458,6 +458,7 @@ textarea::placeholder { color: var(--ea-muted); }
         </div>
       </div>
       ${B("API Key",P("llm.apiKey",p.llm.apiKey,d.keyPlaceholder,"password"))}
+      <div class="testline"><button class="btn" data-test="llm">测试连接</button><span class="result"></span></div>
       <details class="fold">
         <summary>还没有 Key？${d.id==="deepseek"?"两步":"三步"}拿到</summary>
         ${d.id==="deepseek"?`<ol>
@@ -491,7 +492,6 @@ textarea::placeholder { color: var(--ea-muted); }
         </div>
         ${d.id==="ark"?W("llm.thinking","先想再答","回答前先推理一遍，复杂题更稳，但要多等十几秒",p.llm.thinking):""}
       </details>
-      <div class="testline"><button class="btn" data-test="llm">测试连接</button><span class="result"></span></div>
     </section>`}function l(){const p=a,d=p.voice.mode,f=!!p.voice.workerUrl.trim(),g={auto:f?"用方舟的语音模型（和文字对话同一个 Key）；服务不通时退回火山 Worker。":"用方舟的语音模型，和文字对话同一个 Key，不用另配服务；没填 Key 时先用浏览器自带。",volc:"走自建的 Worker，用豆包语音 3.0 的音色和流式识别；要先部署 server/worker。",browser:"用浏览器自带的识别与朗读，音色取决于这台电脑装的中文语音包。",off:"语音输入与朗读都已关闭，只保留文字对话。"},b=`<details class="fold"${d==="volc"&&!f?" open":""}>
       <summary>火山语音服务（可选）</summary>
       ${B("服务地址",P("voice.workerUrl",p.voice.workerUrl,"https://xxx.workers.dev"),"只有选了「火山语音」才需要。做这个网页的人部署一次 server/worker，把地址填在这里，学生和任课老师都不用管。")}
