@@ -54,13 +54,15 @@ agent.configure({
     gradeLevel: '高一',        // 学段，决定用词深浅
     subject: '生物',           // 学科
     courseContext: '光反应与暗反应…', // 这一课的要点，写一句最有用的
-    contextSelector: 'main',   // 只读正文，别读导航和页脚
+    contextSelector: 'main',   // 只读哪一块；老师可以在设置里点页面直接选，不用写选择器
     socratic: true,            // 先给提示、不直接报答案
     allowGeneral: false        // 只聊这节课，跑题就拉回来
   },
-  quickPrompts: ['这一步没听懂', '举个例子']  // 最多 6 条
+  quickCount: 3              // 对话框上沿摆几条快捷问题，0–4；内容由模型按这节课生成
 })
 ```
+
+手写 `quickPrompts` 仍然有效（写了就不用模型生成），但一般不写：模型生成的更贴这一课，提前摆出来时学生看见的是「他可能会问什么」。
 
 ## 皮肤
 

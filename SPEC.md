@@ -26,9 +26,19 @@
   persona:   { name, avatar, greeting, placeholder },
   behavior:  { socratic, gradeLevel, subject, courseContext, contextSelector?, allowGeneral },
   appearance:{ accent, position: 'right'|'left', theme, layout, density },
-  quickPrompts: string[]
+  quickPrompts: string[],   // 手写则优先，留空则由模型生成
+  quickCount: number        // 0–4，0 表示不显示
 }
 ```
+
+### 设置面板
+
+老师只看到两档：**初级**是 API Key、三张模型卡片（聪明版 / 均衡版 / 极速版，对应 `doubao-seed-2-1-{pro,lite,turbo}-2609xx`）、语音方式与外观胶囊组；**高级**收在折叠里，是模型 ID、接口地址、温度。面板四页签「模型 / 语音 / 角色 / 外观」，点开即改即预览，按「保存」才落盘，返回键回滚到打开前的样子。
+
+- 头像：点一下打开本地文件，canvas 居中裁成 128px 方图存成 dataURL；不选则用名字首字。
+- 读页面哪一块：点「在页面上点选」进入取元素模式（覆盖层跟随 `elementFromPoint`），选中后生成 CSS 选择器（id > 两级 class > nth-of-type 链，保证 `querySelectorAll` 唯一）。
+- 主色：8 个预设色块 + 自研 HSV 面板（色相条、明度饱和度方块、hex 输入，pointer capture + 方向键），不用第三方库，天然在 Shadow DOM 内工作。
+- 快捷问题：只给数量（0–4）。首次打开由模型按「本课要点 + 页面文字」拟 n 条 ≤14 字的问题，缓存键含课程信息与页面前 240 字；模型不可用时退回四条通用问题。
 
 密钥字段（`llm.apiKey`、`voice.apiKey`）只存在于 localStorage：`config.json` 里出现会被丢弃，`exportConfig()` 输出时清空。
 
@@ -45,11 +55,13 @@
 | --- | --- | --- |
 | 浏览器 ASR | `voice.mode=browser` | `SpeechRecognition`，中文；不可用时提示改配 Worker |
 | 火山 ASR | `voice.mode=volc` | 录音 PCM16k → `POST {workerUrl}/asr` → 文本进输入框，**不自动发送** |
-| 浏览器 TTS | 未配 Worker | `speechSynthesis`，按句队列，可打断 |
+| 浏览器 TTS | 未配 Worker | `speechSynthesis`，按句队列，可打断；首句 1.2 秒没出声自动重发一次，引擎无响应时给出可操作的提示 |
 | 火山 TTS | 配了 Worker | 逐句 `POST {workerUrl}/tts`，`<audio>` 顺序播放，可打断 |
 
 - 录音与播报互斥：开始录音先停播报；播报中录音键禁用。
-- 朗读入口：每条助手消息悬浮「朗读」按钮 + 全局自动朗读开关。
+- 朗读入口：每条助手消息悬浮「朗读」按钮 + 全局自动朗读开关 + 设置里的「试听一句」。
+- 打断安全：每次朗读带递增 `runId`，旧循环看到编号变了立即停，不会出现两段声音叠在一起。
+- `cancel()` 之后立刻 `speak()` 会被 Chrome 吞掉：打断时先等 80ms 再 `resume()`，句与句之间留 60ms。
 
 ## 五、皮肤
 

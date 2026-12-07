@@ -47,7 +47,8 @@ export function defaultConfig(): AgentConfig {
       layout: 'floating',
       density: 'auto',
     },
-    quickPrompts: ['这个知识点怎么理解？', '举个例子', '我卡在这一步了', '出两道题练练'],
+    quickPrompts: [],
+    quickCount: 3,
   }
 }
 
@@ -127,6 +128,7 @@ export function sanitize(raw: unknown, base: AgentConfig): AgentConfig {
     quickPrompts: Array.isArray(r.quickPrompts)
       ? r.quickPrompts.filter((p): p is string => typeof p === 'string' && p.trim().length > 0).slice(0, 6)
       : base.quickPrompts,
+    quickCount: Math.round(num(r.quickCount, base.quickCount, 0, 4)),
   }
 }
 
@@ -135,7 +137,7 @@ export function merge(base: AgentConfig, patch: ConfigPatch | unknown): AgentCon
   const merged: Record<string, unknown> = { ...base }
   for (const key of Object.keys(p)) {
     const section = p[key]
-    if (key === 'quickPrompts') {
+    if (key === 'quickPrompts' || key === 'quickCount') {
       merged[key] = section
     } else if (section && typeof section === 'object') {
       merged[key] = { ...obj((base as unknown as Record<string, unknown>)[key]), ...obj(section) }
