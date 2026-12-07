@@ -24,7 +24,7 @@ for (const item of items) {
 }
 
 // 只留一张封面图，设置截图是开发者看的，别让老师的 zip 变重
-for (const shot of ['docs/settings-model.png', 'docs/settings-look.png']) {
+for (const shot of ['docs/settings-model.png', 'docs/settings-look.png', 'docs/settings-deepseek.png']) {
   const p = resolve(stage, shot)
   if (existsSync(p)) rmSync(p, { force: true })
 }
