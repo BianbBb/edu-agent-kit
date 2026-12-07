@@ -47,7 +47,17 @@
 5. 只改元素属性却让老师「清一下缓存」：属性优先级低于本机保存，正确做法是让老师在设置里改，或控制台清 `edu-agent:*`。
 6. 页面有严格 CSP：`script-src` 不含来源时会拒载，需要把组件文件放到同源目录。
 
-## 五、验收清单（AI 交付前自查）
+## 五、一条命令自检
+
+改完在控制台跑：
+
+```js
+document.querySelector('edu-agent').selfTest()
+```
+
+返回 `{ registered, mounted, launcher, panel, composer, provider, model, hasKey, voice }`：前五个必须是 `true`，`provider`/`model` 是你期望的那家，`hasKey` 为 `false` 说明老师还没填 Key（正常），`voice` 是实际会走的语音引擎（`ark` / `volc` / `browser`）。
+
+## 六、验收清单（AI 交付前自查）
 
 - [ ] 打开页面能看到右下角悬浮球，点开有开场白和 3 条推荐问题（无 Key 时是兜底问法）
 - [ ] 输入一个问题，回答逐字出现，能点停止

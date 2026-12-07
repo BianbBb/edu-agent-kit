@@ -49,6 +49,7 @@ agent.open(); agent.close()
 agent.configure({ persona: { name: '小绿' } }) // 局部改，改一项不影响其他
 agent.clear()                                   // 清空当前页的对话
 agent.exportConfig()                            // 不含密钥的配置 JSON
+agent.selfTest()                                // 交付前自检：{registered,mounted,launcher,panel,composer,provider,model,hasKey,voice}
 ```
 
 页面里的快捷入口：

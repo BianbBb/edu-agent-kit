@@ -236,7 +236,7 @@ export class Speaker {
       this.interrupted = false
     }
     if (!window.speechSynthesis.getVoices().length) {
-      throw new Error('这台电脑没有找到语音朗读引擎，先在系统里安装中文语音包。')
+      throw new Error('这台电脑没有中文朗读音色：换 Edge 打开这一页，或在系统里装一个中文语音包。')
     }
     for (const sentence of sentences) {
       if (this.cancelled || run !== this.runId) return

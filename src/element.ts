@@ -270,6 +270,25 @@ export class EduAgentElement extends HTMLElement {
     return JSON.stringify(stripSecrets(this.cfg), null, 2)
   }
 
+  /**
+   * 交付前自检：让 AI 或老师用一条命令判断接得对不对。
+   * 全部为 true 才说明组件真的挂上了。
+   */
+  selfTest(): Record<string, string | boolean> {
+    const root = this.shadowRoot
+    return {
+      registered: customElements.get('edu-agent') === EduAgentElement,
+      mounted: this.isConnected,
+      launcher: Boolean(root?.querySelector('.launcher')),
+      panel: Boolean(root?.querySelector('.panel')),
+      composer: Boolean(root?.querySelector('textarea')),
+      provider: this.cfg.llm.provider,
+      model: this.cfg.llm.model,
+      hasKey: Boolean(this.cfg.llm.apiKey),
+      voice: voiceEngine(this.cfg),
+    }
+  }
+
   /* ---------- 配置 ---------- */
 
   private initConfig(): void {
