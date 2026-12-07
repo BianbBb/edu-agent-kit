@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>教学网页的 AI 助教 · edu-agent-kit</title>
+<meta name="description" content="一个自定义元素，给任何教学网页加上会讲课的 AI 助教：对话、朗读、语音输入，三套皮肤。" />
+<style>
+  :root {
+    --paper: #FBF7EF;
+    --ink: #2B2724;
+    --muted: #7B7266;
+    --line: rgba(43, 39, 36, 0.12);
+    --accent: #B4613C;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.75 -apple-system, "PingFang SC", "Noto Serif SC", serif;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 80px 24px 96px; }
+  h1 { font-size: 34px; line-height: 1.3; margin: 0 0 10px; letter-spacing: 0.01em; }
+  p.lead { color: var(--muted); margin: 0 0 40px; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  pre {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+  .links { display: flex; flex-direction: column; gap: 2px; margin: 0 0 40px; }
+  .links a {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 2px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .links a span { color: var(--muted); font-size: 14px; }
+  .links a:hover { color: var(--accent); }
+  h2 { font-size: 15px; font-weight: 600; color: var(--muted); margin: 40px 0 10px; letter-spacing: 0.06em; }
+  footer { margin-top: 56px; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>给教学网页加一个会讲课的助教</h1>
+  <p class="lead">拷两个文件、加一行标签，页面上就有能对话、能朗读、能听写的 AI 助教。老师自己填一次 Key，其余都不用改。</p>
+
+  <div class="links">
+    <a href="./demo/">看演示课件<span>高一英语阅读 · Why Do We Yawn?</span></a>
+    <a href="./templates/starter/">拿空模板<span>只留骨架，换掉正文就是你的课</span></a>
+    <a href="https://github.com/BianbBb/edu-agent-kit/releases/latest/download/edu-agent-kit.zip">下载整包<span>模板 + 演示 + 文档 + 知识库</span></a>
+    <a href="./dist/edu-agent.js">只要那一个文件<span>edu-agent.js，约 95 KB</span></a>
+  </div>
+
+  <h2>接进自己的页面</h2>
+  <pre>&lt;edu-agent name="小助教" theme="warm" layout="floating"
+            context-selector="main"&gt;&lt;/edu-agent&gt;
+&lt;script src="./edu-agent.js" defer&gt;&lt;/script&gt;</pre>
+
+  <h2>让 AI 帮你接</h2>
+  <pre>克隆 https://github.com/BianbBb/edu-agent-kit ，
+按仓库里的 AGENTS.md 把助教接到我的页面里。</pre>
+
+  <footer>
+    受 <a href="https://github.com/OvidijusParsiunas/deep-chat">deep-chat</a>、
+    <a href="https://github.com/vercel/ai-chatbot">Vercel Chatbot</a>、
+    <a href="https://github.com/mshf/talky">talky</a> 的交互启发。
+    MIT License · <a href="https://github.com/BianbBb/edu-agent-kit">源代码</a>
+  </footer>
+</main>
+</body>
+</html>
