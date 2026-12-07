@@ -489,7 +489,7 @@ textarea::placeholder { color: var(--ea-muted); }
           ${ke("llm.temperature",p.llm.temperature,0,1,.1,"稳妥","发散")}
           <div class="hint">偏左更稳、更像标准答案；偏右更活泼。教学答疑建议偏左。</div>
         </div>
-        ${W("llm.thinking","先想再答","回答前先推理一遍，复杂题更稳，但要多等十几秒",p.llm.thinking)}
+        ${d.id==="ark"?W("llm.thinking","先想再答","回答前先推理一遍，复杂题更稳，但要多等十几秒",p.llm.thinking):""}
       </details>
       <div class="testline"><button class="btn" data-test="llm">测试连接</button><span class="result"></span></div>
     </section>`}function l(){const p=a,d=p.voice.mode,f=!!p.voice.workerUrl.trim(),g={auto:f?"用方舟的语音模型（和文字对话同一个 Key）；服务不通时退回火山 Worker。":"用方舟的语音模型，和文字对话同一个 Key，不用另配服务；没填 Key 时先用浏览器自带。",volc:"走自建的 Worker，用豆包语音 3.0 的音色和流式识别；要先部署 server/worker。",browser:"用浏览器自带的识别与朗读，音色取决于这台电脑装的中文语音包。",off:"语音输入与朗读都已关闭，只保留文字对话。"},b=`<details class="fold"${d==="volc"&&!f?" open":""}>
