@@ -177,6 +177,8 @@ export const CSS = `
 .md-lang { position: absolute; top: 6px; right: 10px; font-size: 10.5px; color: var(--ea-muted); }
 .bubble a { color: var(--ea-accent); text-underline-offset: 2px; }
 .bubble strong { font-weight: 650; }
+.thinking { color: var(--ea-muted); animation: ea-pulse 1.4s ease-in-out infinite; }
+@keyframes ea-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 .cursor {
   display: inline-block; width: 7px; height: 15px; margin-left: 2px;
   background: var(--ea-accent); vertical-align: -2px; border-radius: 1px;

@@ -482,10 +482,13 @@ export class EduAgentElement extends HTMLElement {
               ${canRetry ? `<button data-act="retry" data-id="${msg.id}">${icons.refresh}重试</button>` : ''}
             </div>`
           : ''
+      const pending = msg.status === 'streaming' && !msg.content
       const content =
         msg.status === 'error'
           ? `<p>${escapeHtml(msg.error || '出错了')}</p>`
-          : renderMarkdown(msg.content) + (msg.status === 'streaming' ? '<span class="cursor"></span>' : '')
+          : pending
+            ? '<span class="thinking">正在想…</span>'
+            : renderMarkdown(msg.content) + (msg.status === 'streaming' ? '<span class="cursor"></span>' : '')
       return `<div class="msg ${msg.role === 'user' ? 'user' : 'bot'}${
         msg.status === 'error' ? ' error' : ''
       }" data-id="${msg.id}"><div class="bubble">${content}</div>${acts}</div>`

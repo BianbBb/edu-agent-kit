@@ -127,6 +127,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
           model: val('llm.model', current.llm.model),
           baseUrl: val('llm.baseUrl', current.llm.baseUrl),
           temperature: num('llm.temperature', current.llm.temperature),
+          thinking: toggle('llm.thinking', current.llm.thinking),
         },
         voice: {
           mode: val('voice.mode', current.voice.mode),
@@ -217,6 +218,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
           ${range('llm.temperature', c.llm.temperature, 0, 1, 0.1, '稳妥', '发散')}
           <div class="hint">偏左更稳、更像标准答案；偏右更活泼。教学答疑建议偏左。</div>
         </div>
+        ${toggleRow('llm.thinking', '先想再答', '回答前先推理一遍，复杂题更稳，但要多等十几秒', c.llm.thinking)}
       </details>
       <div class="testline"><button class="btn" data-test="llm">测试连接</button><span class="result"></span></div>
     </section>`
