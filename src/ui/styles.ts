@@ -303,7 +303,7 @@ textarea::placeholder { color: var(--ea-muted); }
 /* 快捷问题：贴着对话框上沿的右侧，由模型按本课内容生成 */
 .quickbar {
   display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end;
-  padding: 10px 14px 0; flex: 0 0 auto;
+  padding: 8px 14px 6px; flex: 0 0 auto; border-top: 1px solid transparent;
 }
 .quickbar[hidden] { display: none; }
 .quickbar .chip { font-size: 12.5px; padding: 5px 10px; }
@@ -351,14 +351,12 @@ textarea::placeholder { color: var(--ea-muted); }
 .swatch.custom { background: conic-gradient(from 90deg, #E0483D, #F0A020, #7FBF3F, #2FBFA8, #3A6EA5, #7A4FB5, #E0483D); }
 .swatch.custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
 
-.avatar-row { display: flex; gap: 12px; align-items: center; }
 .avatar-pick {
-  width: 52px; height: 52px; border-radius: 16px; flex: 0 0 auto; border: 1px dashed var(--ea-line);
-  background: var(--ea-bg); color: var(--ea-muted); cursor: pointer;
-  background-size: cover; background-position: center;
-  display: grid; place-items: center; font: inherit; font-size: 15px; font-weight: 650;
+  width: 52px; height: 52px; border-radius: 16px; flex: 0 0 auto; border: 0; padding: 0;
+  background: var(--ea-bg); cursor: pointer; background-size: cover; background-position: center;
+  box-shadow: 0 0 0 1px var(--ea-line); transition: box-shadow .15s;
 }
-.avatar-row .hint { margin-top: 0; }
+.avatar-pick:hover, .avatar-pick:focus-visible { box-shadow: 0 0 0 2px var(--ea-accent); outline: none; }
 
 .range { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ea-muted); }
 .range input[type="range"] {

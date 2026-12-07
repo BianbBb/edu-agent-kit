@@ -3,7 +3,7 @@ import { defaultConfig, sanitize, stripSecrets } from '../config'
 import { testLLM } from '../ark'
 import { checkWorker } from '../voice/tts'
 import { escapeHtml } from '../markdown'
-import { icons } from './icons'
+import { defaultAvatar, icons } from './icons'
 import { pickElement } from './picker'
 import { createColorPanel, normalizeHex, type ColorPanel } from './color'
 
@@ -224,29 +224,44 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
 
   function voicePanel(): string {
     const c = draft
-    const volc =
-      c.voice.mode === 'volc'
-        ? `${field('服务地址', textInput('voice.workerUrl', c.voice.workerUrl, 'https://你的worker.workers.dev'), '部署 server/worker 后把地址填这里。')}
-           ${field('语音 Key', textInput('voice.apiKey', c.voice.apiKey, '豆包语音的 API Key', 'password'))}
-           ${field('AppID', textInput('voice.appId', c.voice.appId, '旧版控制台的 appid，可留空'))}
-           ${field('音色', textInput('voice.voiceType', c.voice.voiceType, 'zh_female_tianmeitaozi_mars_bigtts'))}
-           <div class="testline"><button class="btn" data-test="voice">测试连接</button><span class="result"></span></div>`
-        : c.voice.mode === 'browser'
-          ? `<div class="hint">用浏览器自带的识别与朗读，不用部署任何服务；音色取决于这台电脑装的中文语音包。</div>`
-          : `<div class="hint">语音输入与朗读都已关闭，只保留文字对话。</div>`
+    const mode = c.voice.mode
+    const volcReady = Boolean(c.voice.workerUrl.trim())
+    const heads: Record<string, string> = {
+      auto: volcReady
+        ? '接好了语音服务：用火山的声音；服务不通时会退回浏览器自带。'
+        : '先用浏览器自带的识别与朗读；接好语音服务后自动换成火山。',
+      volc: '用火山的声音，音色固定，教室外放更清楚。',
+      browser: '用浏览器自带的识别与朗读，音色取决于这台电脑装的中文语音包。',
+      off: '语音输入与朗读都已关闭，只保留文字对话。',
+    }
+    const volcFields = `<details class="fold"${mode === 'volc' && !volcReady ? ' open' : ''}>
+      <summary>语音服务</summary>
+      ${field(
+        '服务地址',
+        textInput('voice.workerUrl', c.voice.workerUrl, 'https://xxx.workers.dev'),
+        '做这个网页的人部署一次 server/worker，把地址填在这里；学生和任课老师都不用管。',
+      )}
+      ${field('语音 Key', textInput('voice.apiKey', c.voice.apiKey, '豆包语音的 API Key', 'password'))}
+      ${field('AppID', textInput('voice.appId', c.voice.appId, '旧版控制台的 appid，可留空'))}
+      ${field('音色', textInput('voice.voiceType', c.voice.voiceType, 'zh_female_tianmeitaozi_mars_bigtts'))}
+      <div class="testline"><button class="btn" data-test="voice">测试连接</button><span class="result"></span></div>
+    </details>`
 
     return `<section data-panel="voice" ${tab === 'voice' ? '' : 'hidden'}>
       <div class="field"><label>语音方式</label>${seg(
         'voice.mode',
         [
-          { id: 'browser', name: '浏览器自带' },
+          { id: 'auto', name: '自动' },
           { id: 'volc', name: '火山语音' },
+          { id: 'browser', name: '浏览器自带' },
           { id: 'off', name: '关闭' },
         ],
-        c.voice.mode,
-      )}</div>
-      ${volc}
-      <div class="testline"><button class="btn" data-act="speak-test">试听一句</button><span class="result">确认这台电脑读得出中文</span></div>
+        mode,
+      )}
+        <div class="hint">${heads[mode] || heads.auto}</div>
+      </div>
+      ${volcFields}
+      <div class="testline"><button class="btn" data-act="speak-test">试听一句</button><span class="result"></span></div>
       ${toggleRow('voice.autoRead', '自动朗读回复', '回答完就念出来，教室里不用盯屏幕', c.voice.autoRead)}
       <div class="field" style="margin-top:12px">
         <label>语速</label>
@@ -261,12 +276,9 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
     return `<section data-panel="persona" ${tab === 'persona' ? '' : 'hidden'}>
       <div class="field">
         <label>头像</label>
-        <div class="avatar-row">
-          <button type="button" class="avatar-pick" data-act="avatar" data-img="${hasImg}"
-            style="${hasImg ? `background-image:url(&quot;${esc(c.persona.avatar)}&quot;)` : ''}"
-            aria-label="选择头像图片">${hasImg ? '' : esc((c.persona.name || '助').slice(0, 1))}</button>
-          <div class="hint">点上面这块选一张本地图片，自动裁成方形；不选就用名字的第一个字。</div>
-        </div>
+        <button type="button" class="avatar-pick" data-act="avatar" data-img="${hasImg}"
+          style="background-image:url(&quot;${esc(hasImg ? c.persona.avatar : defaultAvatar)}&quot;)"
+          aria-label="更换头像"></button>
       </div>
       ${field('名字', textInput('persona.name', c.persona.name, '小语老师'))}
       <div class="field">
@@ -376,10 +388,6 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
   function setSeg(path: string, value: string): void {
     const [section, key] = path.split('.') as ['appearance' | 'voice', string]
     ;(draft as unknown as Record<string, Record<string, string>>)[section][key] = value
-    // 语音方式变了，下面的字段要跟着换
-    if (path === 'voice.mode') {
-      syncFromDom()
-    }
     draft = sanitize(draft, draft)
     render()
     preview()

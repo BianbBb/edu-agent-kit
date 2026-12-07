@@ -1,7 +1,7 @@
 export type Layout = 'floating' | 'sidebar' | 'inline'
 export type ThemeName = 'warm' | 'ink' | 'lab'
 export type Density = 'auto' | 'compact' | 'comfortable'
-export type VoiceMode = 'browser' | 'volc' | 'off'
+export type VoiceMode = 'auto' | 'browser' | 'volc' | 'off'
 export type MsgRole = 'user' | 'assistant'
 export type MsgStatus = 'streaming' | 'done' | 'stopped' | 'error'
 

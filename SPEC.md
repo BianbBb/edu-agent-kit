@@ -22,7 +22,7 @@
 ```ts
 {
   llm:       { baseUrl, model, temperature, maxTokens? },
-  voice:     { mode: 'browser'|'volc'|'off', workerUrl, appId, voiceType, autoRead, speed },
+  voice:     { mode: 'auto'|'browser'|'volc'|'off', workerUrl, appId, voiceType, autoRead, speed },
   persona:   { name, avatar, greeting, placeholder },
   behavior:  { socratic, gradeLevel, subject, courseContext, contextSelector?, allowGeneral },
   appearance:{ accent, position: 'right'|'left', theme, layout, density },
@@ -33,7 +33,7 @@
 
 ### 设置面板
 
-老师只看到两档：**初级**是 API Key、三张模型卡片（聪明版 / 均衡版 / 极速版，对应 `doubao-seed-2-1-{pro,lite,turbo}-2609xx`）、语音方式与外观胶囊组；**高级**收在折叠里，是模型 ID、接口地址、温度。面板四页签「模型 / 语音 / 角色 / 外观」，点开即改即预览，按「保存」才落盘，返回键回滚到打开前的样子。
+老师只看到两档：**初级**是 API Key、三张模型卡片（聪明版 / 均衡版 / 极速版，对应 `doubao-seed-2-1-{pro,lite,turbo}-2609xx`）、语音方式与外观胶囊组；**高级**收在折叠里，是模型 ID、接口地址、温度。面板四页签「模型 / 语音 / 角色 / 外观」，点开即改即预览，按「保存」才落盘，返回键回滚到打开前的样子。语音方式四选（自动 / 火山 / 浏览器自带 / 关）：`auto` 有 Worker 走火山、没有走浏览器；Worker 地址收在「语音服务」折叠里，也可以由模板在标签上写死（`worker-url`），老师和学生都不碰。头像默认是一张内置 SVG，上传后替换。快捷问题条贴在输入框正上方右侧，有第一条用户消息后收起。
 
 - 头像：点一下打开本地文件，canvas 居中裁成 128px 方图存成 dataURL；不选则用名字首字。
 - 读页面哪一块：点「在页面上点选」进入取元素模式（覆盖层跟随 `elementFromPoint`），选中后生成 CSS 选择器（id > 两级 class > nth-of-type 链，保证 `querySelectorAll` 唯一）。
@@ -53,10 +53,10 @@
 
 | 路径 | 触发 | 说明 |
 | --- | --- | --- |
-| 浏览器 ASR | `voice.mode=browser` | `SpeechRecognition`，中文；不可用时提示改配 Worker |
-| 火山 ASR | `voice.mode=volc` | 录音 PCM16k → `POST {workerUrl}/asr` → 文本进输入框，**不自动发送** |
+| 浏览器 ASR | `voice.mode=browser`，或 `auto` 且没填 Worker | `SpeechRecognition`，中文；不可用时提示改配 Worker |
+| 火山 ASR | `voice.mode=volc`，或 `auto` 且填了 Worker | 录音 PCM16k → `POST {workerUrl}/asr` → 文本进输入框，**不自动发送** |
 | 浏览器 TTS | 未配 Worker | `speechSynthesis`，按句队列，可打断；首句 1.2 秒没出声自动重发一次，引擎无响应时给出可操作的提示 |
-| 火山 TTS | 配了 Worker | 逐句 `POST {workerUrl}/tts`，`<audio>` 顺序播放，可打断 |
+| 火山 TTS | `volc` 或 `auto` + 配了 Worker | 逐句 `POST {workerUrl}/tts`，`<audio>` 顺序播放，可打断 |
 
 - 录音与播报互斥：开始录音先停播报；播报中录音键禁用。
 - 朗读入口：每条助手消息悬浮「朗读」按钮 + 全局自动朗读开关 + 设置里的「试听一句」。
