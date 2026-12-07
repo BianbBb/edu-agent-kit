@@ -8,6 +8,7 @@
   layout="floating"     <!-- floating | sidebar | inline -->
   theme="warm"          <!-- warm | ink | lab -->
   density="auto"        <!-- auto | compact | comfortable -->
+  provider="deepseek"   <!-- ark | deepseek，换地址与默认模型 -->
   config="./edu-agent/config.json">
 </edu-agent>
 ```
@@ -21,8 +22,8 @@
 
 ```ts
 {
-  llm:       { baseUrl, model, temperature, maxTokens? },
-  voice:     { mode: 'auto'|'browser'|'volc'|'off', workerUrl, appId, voiceType, autoRead, speed },
+  llm:       { provider: 'ark'|'deepseek', baseUrl, model, apiKey, temperature, maxTokens?, thinking },
+  voice:     { mode: 'auto'|'ark'|'volc'|'browser'|'off', workerUrl, appId, apiKey, voiceType, autoRead, speed },
   persona:   { name, avatar, greeting, placeholder },
   behavior:  { socratic, gradeLevel, subject, courseContext, contextSelector?, allowGeneral },
   appearance:{ accent, position: 'right'|'left', theme, layout, density },
