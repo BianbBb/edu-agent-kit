@@ -1,6 +1,8 @@
 import type { AgentConfig, ConfigPatch, Density, Layout, ThemeName, VoiceMode } from './types'
 
 export const CFG_KEY = 'edu-agent:config:v1'
+/** 连接类设置（密钥、模型、语音）跨页面共用；人设与外观按页面分别存 */
+export const KEYS_KEY = 'edu-agent:keys:v1'
 export const CHAT_KEY = 'edu-agent:chat:v1'
 
 export const DEFAULT_MODEL = 'doubao-seed-2-1-pro-260915'
@@ -142,9 +144,30 @@ export function merge(base: AgentConfig, patch: ConfigPatch | unknown): AgentCon
   return sanitize(merged, base)
 }
 
+function pageKey(): string {
+  let path = '/'
+  try {
+    path = location.pathname || '/'
+  } catch {
+    /* 非浏览器环境 */
+  }
+  return CFG_KEY + ':' + path
+}
+
 export function loadStoredConfig(): Partial<AgentConfig> | null {
   try {
-    const raw = localStorage.getItem(CFG_KEY)
+    const raw = localStorage.getItem(pageKey())
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return parsed && typeof parsed === 'object' ? (parsed as Partial<AgentConfig>) : null
+  } catch {
+    return null
+  }
+}
+
+export function loadStoredKeys(): Partial<AgentConfig> | null {
+  try {
+    const raw = localStorage.getItem(KEYS_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw)
     return parsed && typeof parsed === 'object' ? (parsed as Partial<AgentConfig>) : null
@@ -155,7 +178,12 @@ export function loadStoredConfig(): Partial<AgentConfig> | null {
 
 export function saveStoredConfig(cfg: AgentConfig): void {
   try {
-    localStorage.setItem(CFG_KEY, JSON.stringify(cfg))
+    const keys: Partial<AgentConfig> = {
+      llm: { ...defaultConfig().llm, ...cfg.llm },
+      voice: { ...defaultConfig().voice, ...cfg.voice },
+    }
+    localStorage.setItem(KEYS_KEY, JSON.stringify(keys))
+    localStorage.setItem(pageKey(), JSON.stringify(cfg))
   } catch {
     /* 隐私模式或空间不足时静默失败，不影响当前会话 */
   }
@@ -163,6 +191,7 @@ export function saveStoredConfig(cfg: AgentConfig): void {
 
 export function clearStoredConfig(): void {
   try {
+    localStorage.removeItem(pageKey())
     localStorage.removeItem(CFG_KEY)
   } catch {
     /* ignore */

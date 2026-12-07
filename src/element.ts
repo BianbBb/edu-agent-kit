@@ -3,6 +3,7 @@ import {
   CHAT_KEY,
   defaultConfig,
   loadStoredConfig,
+  loadStoredKeys,
   merge,
   saveStoredConfig,
   stripSecrets,
@@ -239,9 +240,18 @@ export class EduAgentElement extends HTMLElement {
   private initConfig(): void {
     this.cfg = defaultConfig()
     this.applyAttributes()
-    const stored = loadStoredConfig()
-    if (stored) this.cfg = merge(this.cfg, stored)
+    this.cfg = this.withLocal(this.cfg)
     void this.loadConfigFile()
+  }
+
+  /** 本机保存的连接设置 + 本页保存的设置，覆盖到 cfg 上 */
+  private withLocal(cfg: AgentConfig): AgentConfig {
+    let next = cfg
+    const keys = loadStoredKeys()
+    if (keys) next = merge(next, keys)
+    const page = loadStoredConfig()
+    if (page) next = merge(next, page)
+    return next
   }
 
   private async loadConfigFile(): Promise<void> {
@@ -259,8 +269,7 @@ export class EduAgentElement extends HTMLElement {
       const merged = merge(base, data)
       if (savedAttr.layout) merged.appearance.layout = savedAttr.layout as AgentConfig['appearance']['layout']
       if (savedAttr.theme) merged.appearance.theme = savedAttr.theme as AgentConfig['appearance']['theme']
-      const stored = loadStoredConfig()
-      this.cfg = stored ? merge(merged, stored) : merged
+      this.cfg = this.withLocal(merged)
       this.applyAttributes()
       this.updateChrome()
       this.renderLog()

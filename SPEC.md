@@ -13,7 +13,8 @@
 ```
 
 - 无 `config` 时用默认值；`config.json` 只放非密钥配置。
-- 优先级：默认值 ← 元素属性 ← `config.json` ← 设置面板保存的值（localStorage）。`configure()` 只改当前页面，不写 localStorage。
+- 优先级：默认值 ← 元素属性 ← `config.json` ← 本机保存的设置。`configure()` 只改当前页面，不写 localStorage。
+- 存储分成两份：连接设置（密钥、模型、语音）跨页面共用，`edu-agent:keys:v1`；人设与外观按页面分开存，`edu-agent:config:v1:<pathname>`。
 - 公开方法：`open()` `close()` `send(text)` `clear()` `configure(patch)` `exportConfig()`。
 
 ## 二、配置结构
