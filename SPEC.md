@@ -51,12 +51,14 @@
 
 ## 四、语音
 
-| 路径 | 触发 | 说明 |
+`voiceEngine(cfg)` 决定走哪条路，`voice.mode` 四值（`auto` 默认 / `ark` / `volc` / `browser` / `off`）：
+
+| 引擎 | 触发 | 端点与说明 |
 | --- | --- | --- |
-| 浏览器 ASR | `voice.mode=browser`，或 `auto` 且没填 Worker | `SpeechRecognition`，中文；不可用时提示改配 Worker |
-| 火山 ASR | `voice.mode=volc`，或 `auto` 且填了 Worker | 录音 PCM16k → `POST {workerUrl}/asr` → 文本进输入框，**不自动发送** |
-| 浏览器 TTS | 未配 Worker | `speechSynthesis`，按句队列，可打断；首句 1.2 秒没出声自动重发一次，引擎无响应时给出可操作的提示 |
-| 火山 TTS | `volc` 或 `auto` + 配了 Worker | 逐句 `POST {workerUrl}/tts`，`<audio>` 顺序播放，可打断 |
+| 方舟直连（默认） | `mode=ark`，或 `auto` 且填了方舟 Key | TTS `POST https://ark.cn-beijing.volces.com/api/v3/contents/generations`（`doubao-seed-audio-1-5-261128`，返回 TOS 音频链接，用 `<audio>` 播放）；ASR `/api/v3/files` 上传 + `/api/v3/responses`（`doubao-seed-2-1-lite-260915`，`input_audio`）。**需要同一个方舟 Key 在开启管理里开通 Seed-Audio-1.5**；浏览器直连已验证，无需自建服务 |
+| 火山 Worker | `mode=volc` 且有 `voice.workerUrl`，或 `auto` 无方舟 Key 但有 Worker | 录音 PCM16k → `POST {workerUrl}/asr`；朗读逐句 `POST {workerUrl}/tts`。需要单独的豆包语音 Key |
+| 浏览器自带 | `mode=browser`，或 `auto` 两者都没配 | `SpeechRecognition` + `speechSynthesis`；依赖本机中文语音包，引擎无响应时给出可操作提示 |
+| 关闭 | `mode=off` | 不出麦克风与朗读按钮 |
 
 - 录音与播报互斥：开始录音先停播报；播报中录音键禁用。
 - 朗读入口：每条助手消息悬浮「朗读」按钮 + 全局自动朗读开关 + 设置里的「试听一句」。

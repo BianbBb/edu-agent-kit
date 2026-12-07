@@ -1,7 +1,8 @@
 import type { AgentConfig } from '../types'
 import { toSpeechText } from '../markdown'
 import { splitSentences } from '../prompt'
-import { useVolc } from '../config'
+import { voiceEngine } from '../config'
+import { synthSentence } from './ark'
 
 export type SpeakState = 'idle' | 'speaking'
 
@@ -17,6 +18,8 @@ export class Speaker {
   private waitVoices: Promise<void> | null = null
   /** 上一次是"打断正在播的内容"，Chrome 在这种情况会吞掉紧接着的 speak() */
   private interrupted = false
+  /** 关掉朗读时掐断还在路上的语音请求 */
+  private abort: AbortController | null = null
   /** 每次朗读一个编号：旧循环看到编号变了就闭嘴，避免打断后两段一起念 */
   private runId = 0
 
@@ -70,8 +73,13 @@ export class Speaker {
 
     const run = ++this.runId
     this.setState('speaking')
+    this.abort?.abort()
+    this.abort = new AbortController()
     try {
-      if (useVolc(cfg.voice)) {
+      const engine = voiceEngine(cfg)
+      if (engine === 'ark') {
+        await this.speakArk(cfg, sentences, run)
+      } else if (engine === 'volc') {
         await this.speakVolc(cfg, sentences, run)
       } else {
         await this.speakBrowser(sentences, cfg.voice.speed, run)
@@ -80,6 +88,7 @@ export class Speaker {
       if (!this.cancelled) this.onerror?.((err as Error).message || '朗读失败')
     } finally {
       this.audio = null
+      this.abort = null
       this.releaseUrls()
       this.setState('idle')
     }
@@ -272,6 +281,21 @@ export class Speaker {
       audio.play().catch(() => resolve())
     })
     if (this.audio === audio) this.audio = null
+  }
+
+  /** 方舟直连：逐句合成成音频地址，预取下一句；用 <audio> 播（音频域名不带 CORS）。 */
+  private async speakArk(cfg: AgentConfig, sentences: string[], run: number): Promise<void> {
+    const signal = this.abort?.signal
+    let next: Promise<string> | null = null
+    for (let i = 0; i < sentences.length; i++) {
+      if (this.cancelled || run !== this.runId) return
+      const current = next ?? synthSentence(cfg, sentences[i], signal)
+      next = i + 1 < sentences.length ? synthSentence(cfg, sentences[i + 1], signal) : null
+      next?.catch(() => undefined)
+      const url = await current
+      if (this.cancelled || run !== this.runId) return
+      await this.playUrl(url)
+    }
   }
 
   private async speakVolc(cfg: AgentConfig, sentences: string[], run: number): Promise<void> {

@@ -228,18 +228,18 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
     const volcReady = Boolean(c.voice.workerUrl.trim())
     const heads: Record<string, string> = {
       auto: volcReady
-        ? '接好了语音服务：用火山的声音；服务不通时会退回浏览器自带。'
-        : '先用浏览器自带的识别与朗读；接好语音服务后自动换成火山。',
-      volc: '用火山的声音，音色固定，教室外放更清楚。',
+        ? '用方舟的语音模型（和文字对话同一个 Key）；服务不通时退回火山 Worker。'
+        : '用方舟的语音模型，和文字对话同一个 Key，不用另配服务；没填 Key 时先用浏览器自带。',
+      volc: '走自建的 Worker，用豆包语音 3.0 的音色和流式识别；要先部署 server/worker。',
       browser: '用浏览器自带的识别与朗读，音色取决于这台电脑装的中文语音包。',
       off: '语音输入与朗读都已关闭，只保留文字对话。',
     }
     const volcFields = `<details class="fold"${mode === 'volc' && !volcReady ? ' open' : ''}>
-      <summary>语音服务</summary>
+      <summary>火山语音服务（可选）</summary>
       ${field(
         '服务地址',
         textInput('voice.workerUrl', c.voice.workerUrl, 'https://xxx.workers.dev'),
-        '做这个网页的人部署一次 server/worker，把地址填在这里；学生和任课老师都不用管。',
+        '只有选了「火山语音」才需要。做这个网页的人部署一次 server/worker，把地址填在这里，学生和任课老师都不用管。',
       )}
       ${field('语音 Key', textInput('voice.apiKey', c.voice.apiKey, '豆包语音的 API Key', 'password'))}
       ${field('AppID', textInput('voice.appId', c.voice.appId, '旧版控制台的 appid，可留空'))}

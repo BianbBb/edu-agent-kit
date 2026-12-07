@@ -15,6 +15,22 @@ export function useVolc(voice: VoiceConfig): boolean {
   return Boolean(voice.workerUrl.trim())
 }
 
+export type VoiceEngine = 'ark' | 'volc' | 'browser'
+
+/**
+ * 语音到底用哪一路：
+ * - auto：有方舟 Key 就用方舟语音（和文字同一个 Key，最省事）；没有就退回火山 Worker，再没有就浏览器。
+ * - volc：强制走 Worker；没填地址时退回浏览器。
+ */
+export function voiceEngine(cfg: AgentConfig): VoiceEngine {
+  const { mode, workerUrl } = cfg.voice
+  if (mode === 'off' || mode === 'browser') return 'browser'
+  if (mode === 'volc') return workerUrl.trim() ? 'volc' : 'browser'
+  if (cfg.llm.apiKey.trim()) return 'ark'
+  if (workerUrl.trim()) return 'volc'
+  return 'browser'
+}
+
 export function defaultConfig(): AgentConfig {
   return {
     llm: {
