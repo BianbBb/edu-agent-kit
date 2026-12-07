@@ -16,9 +16,10 @@ export class AgentError extends Error {
 
 function friendly(status: number, detail: string): AgentError {
   const trimmed = detail.trim().slice(0, 300)
-  if (status === 401 || status === 403) return new AgentError('auth', 'API Key 无效或没有该模型的权限。')
-  if (status === 404) return new AgentError('model', '模型 ID 不存在，检查设置里的模型名。')
-  if (status === 429) return new AgentError('rate', '请求太频繁或额度用完了，等一会儿再试。')
+  if (status === 401) return new AgentError('auth', 'API Key 无效，去控制台确认没有复制错。')
+  if (status === 403) return new AgentError('auth', '这个 Key 没有该模型的权限，检查项目是否一致。')
+  if (status === 404) return new AgentError('model', '模型还没开通或 ID 写错了：去控制台的「开通管理」开通它。')
+  if (status === 429) return new AgentError('rate', '请求太频繁或免费额度用完了，等一会儿再试。')
   if (status === 400) return new AgentError('request', `请求被拒绝：${trimmed || '参数不合法'}`)
   if (status >= 500) return new AgentError('server', '模型服务暂时不可用，稍后重试。')
   return new AgentError('http', `请求失败（${status}）${trimmed ? '：' + trimmed : ''}`)
@@ -163,4 +164,45 @@ export async function testLLM(cfg: AgentConfig): Promise<void> {
     throw friendly(res.status, detail)
   }
   await res.arrayBuffer()
+}
+
+/**
+ * 一次性短问答（非流式）。用来让模型先生成"这节课最可能被问的问题"。
+ * 失败不抛给用户，调用方自己兜底。
+ */
+export async function chatOnce(cfg: AgentConfig, turns: Turn[], signal?: AbortSignal): Promise<string> {
+  if (!cfg.llm.apiKey) throw new AgentError('auth', '还没有填 API Key。')
+  const url = `${cfg.llm.baseUrl.replace(/\/+$/, '')}/chat/completions`
+  let res: Response
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.llm.apiKey}` },
+      body: JSON.stringify({
+        model: cfg.llm.model,
+        messages: turns,
+        temperature: 0.6,
+        max_tokens: 200,
+        stream: false,
+      }),
+      signal,
+    })
+  } catch (err) {
+    if ((err as Error)?.name === 'AbortError') throw err
+    throw new AgentError('network', '连不上模型服务。')
+  }
+  if (!res.ok) {
+    let detail = ''
+    try {
+      const text = await res.text()
+      detail = (JSON.parse(text) as { error?: { message?: string } }).error?.message ?? text
+    } catch {
+      /* ignore */
+    }
+    throw friendly(res.status, detail)
+  }
+  const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> }
+  const content = data?.choices?.[0]?.message?.content
+  if (typeof content !== 'string' || !content.trim()) throw new AgentError('empty', '模型没有返回内容。')
+  return content.trim()
 }

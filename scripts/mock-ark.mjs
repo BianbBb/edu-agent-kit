@@ -36,6 +36,13 @@ createServer((req, res) => {
         res.end(JSON.stringify({ error: { message: 'API key 无效（mock 401）' } }))
         return
       }
+      // 非流式请求（给"快捷问题"用）：一次性返回 JSON
+      if (/"stream"\s*:\s*false/.test(body)) {
+        const picked = /快捷问题|最想问/.test(body) ? '怎么区分光反应和暗反应？' : reply
+        res.writeHead(200, { ...cors, 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ choices: [{ message: { content: picked } }] }))
+        return
+      }
       res.writeHead(200, { ...cors, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' })
       const chars = [...reply]
       let i = 0

@@ -8,7 +8,7 @@ import {
   saveStoredConfig,
   stripSecrets,
 } from './config'
-import { streamChat } from './ark'
+import { chatOnce, streamChat } from './ark'
 import { buildTurns, readPageContext } from './prompt'
 import { escapeHtml, renderMarkdown } from './markdown'
 import { CSS } from './ui/styles'
@@ -39,6 +39,7 @@ const TEMPLATE = `
       <button class="icon" data-act="settings" aria-label="设置">${icons.gear}</button>
       <button class="icon" data-act="close" aria-label="收起">${icons.close}</button>
     </header>
+    <div class="quickbar" hidden></div>
     <div class="log" role="log" aria-live="polite"></div>
     <button class="jump" data-act="jump" hidden>回到底部</button>
     <div class="composer">
@@ -81,6 +82,8 @@ export class EduAgentElement extends HTMLElement {
   private mounted = false
   private speakingId: string | null = null
   private toastTimer = 0
+  private quickItems: string[] = []
+  private quickToken = 0
 
   private wrap!: HTMLElement
   private panel!: HTMLElement
@@ -98,6 +101,7 @@ export class EduAgentElement extends HTMLElement {
   private stateText!: HTMLElement
   private nameEl!: HTMLElement
   private avatarEl!: HTMLElement
+  private quickEl!: HTMLElement
 
   connectedCallback(): void {
     if (this.mounted) return
@@ -122,6 +126,7 @@ export class EduAgentElement extends HTMLElement {
     this.stateText = shadow.querySelector('.state-text') as HTMLElement
     this.nameEl = shadow.querySelector('.who b') as HTMLElement
     this.avatarEl = shadow.querySelector('.avatar') as HTMLElement
+    this.quickEl = shadow.querySelector('.quickbar') as HTMLElement
 
     for (let i = 0; i < 14; i++) this.wave.append(document.createElement('i'))
 
@@ -137,9 +142,23 @@ export class EduAgentElement extends HTMLElement {
         saveStoredConfig(cfg)
         this.updateChrome()
         this.renderLog()
+        this.resetQuick()
+      },
+      onPreview: (cfg) => {
+        this.cfg = cfg
+        this.updateChrome()
+        this.renderQuick()
+      },
+      onRestore: (cfg) => {
+        this.cfg = cfg
+        this.updateChrome()
+        this.renderLog()
       },
       onToast: (message) => this.toast(message),
       onClearChat: () => this.clearAll(),
+      onSpeak: (text) => {
+        void this.speaker.speak(text)
+      },
     })
 
     shadow.addEventListener('click', (event) => this.onClick(event))
@@ -159,6 +178,7 @@ export class EduAgentElement extends HTMLElement {
     this.restoreChat()
     this.updateChrome()
     this.renderLog()
+    this.resetQuick()
     if (this.cfg.appearance.layout === 'inline' || this.hasAttribute('open')) this.open()
   }
 
@@ -425,11 +445,9 @@ export class EduAgentElement extends HTMLElement {
 
   private renderLog(): void {
     if (!this.messages.length) {
-      const chips = this.cfg.quickPrompts
-        .map((p) => `<button class="chip" data-quick="${escapeHtml(p)}">${escapeHtml(p)}</button>`)
-        .join('')
-      this.log.innerHTML = `<div class="empty"><p>${escapeHtml(this.cfg.persona.greeting)}</p><div class="chips">${chips}</div></div>`
+      this.log.innerHTML = `<div class="empty"><p>${escapeHtml(this.cfg.persona.greeting)}</p></div>`
       this.nearBottom = true
+      this.renderQuick()
       return
     }
 
@@ -457,8 +475,117 @@ export class EduAgentElement extends HTMLElement {
     })
 
     this.log.innerHTML = rows.join('')
+    this.renderQuick()
     if (this.nearBottom) this.scrollToBottom()
     else this.updateJump(true)
+  }
+
+  /* ---------- 快捷问题（模型按本课内容生成） ---------- */
+
+  private quickCacheKey(): string {
+    const seed = [
+      this.cfg.behavior.courseContext,
+      this.cfg.persona.greeting,
+      this.cfg.behavior.gradeLevel,
+      this.cfg.behavior.subject,
+      this.cfg.quickCount,
+      readPageContext(this.cfg, document).slice(0, 240),
+    ].join('|')
+    let hash = 5381
+    for (let i = 0; i < seed.length; i++) hash = ((hash << 5) + hash + seed.charCodeAt(i)) | 0
+    return `edu-agent:quick:v1:${location.pathname}:${Math.abs(hash).toString(36)}`
+  }
+
+  private readQuickCache(): string[] | null {
+    try {
+      const raw = localStorage.getItem(this.quickCacheKey())
+      const list = raw ? (JSON.parse(raw) as unknown) : null
+      return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string').slice(0, 4) : null
+    } catch {
+      return null
+    }
+  }
+
+  private writeQuickCache(items: string[]): void {
+    try {
+      localStorage.setItem(this.quickCacheKey(), JSON.stringify(items))
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private fallbackQuick(n: number): string[] {
+    const pool = ['这一步没听懂', '举个例子', '用更简单的话说', '出两道题练练']
+    return pool.slice(0, n)
+  }
+
+  private renderQuick(): void {
+    const answered = this.messages.some((m) => m.role === 'user')
+    const show = !answered && this.quickItems.length > 0
+    this.quickEl.hidden = !show
+    this.quickEl.innerHTML = show
+      ? this.quickItems
+          .map((p) => `<button class="chip" data-quick="${escapeHtml(p)}">${escapeHtml(p)}</button>`)
+          .join('')
+      : ''
+  }
+
+  /** 手写的优先；否则先摆兜底问题，再让模型按本课内容生成真正的 */
+  private resetQuick(): void {
+    const manual = this.cfg.quickPrompts.slice(0, 4)
+    const n = Math.round(this.cfg.quickCount)
+    if (manual.length) {
+      this.quickItems = manual
+      this.renderQuick()
+      return
+    }
+    if (!n) {
+      this.quickItems = []
+      this.renderQuick()
+      return
+    }
+    const cached = this.readQuickCache()
+    if (cached?.length) {
+      this.quickItems = cached
+      this.renderQuick()
+      return
+    }
+    this.quickItems = this.fallbackQuick(n)
+    this.renderQuick()
+    if (this.cfg.llm.apiKey) void this.generateQuick(n)
+  }
+
+  private async generateQuick(n: number): Promise<void> {
+    const token = ++this.quickToken
+    try {
+      const page = readPageContext(this.cfg, document).slice(0, 1200)
+      const text = await chatOnce(this.cfg, [
+        {
+          role: 'system',
+          content:
+            '你在给一节课堂网页拟"学生最可能点的问题"。只输出问题本身：每行一条，不要编号、不要引号、不要解释，每条不超过 14 个字。',
+        },
+        {
+          role: 'user',
+          content: `学段：${this.cfg.behavior.gradeLevel}；学科：${this.cfg.behavior.subject || '未填'}；本课要点：${
+            this.cfg.behavior.courseContext || '未填'
+          }；页面文字：${page}
+
+请给出 ${n} 条学生看完这一页最想问的问题。`,
+        },
+      ])
+      const items = text
+        .split(/\r?\n/)
+        .map((line) => line.replace(/^[\s\d.、)）\-*]+/, '').replace(/^["'“”]|["'“”]$/g, '').trim())
+        .filter(Boolean)
+        .slice(0, n)
+      if (token !== this.quickToken || !items.length) return
+      this.quickItems = items
+      this.writeQuickCache(items)
+      this.renderQuick()
+    } catch {
+      /* 生成失败就用兜底问题，不打扰老师 */
+    }
   }
 
   private scrollToBottom(): void {

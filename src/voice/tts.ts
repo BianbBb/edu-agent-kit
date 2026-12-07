@@ -4,6 +4,8 @@ import { splitSentences } from '../prompt'
 
 export type SpeakState = 'idle' | 'speaking'
 
+const delay = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
+
 export class Speaker {
   private getCfg: () => AgentConfig
   private cancelled = false
@@ -11,6 +13,11 @@ export class Speaker {
   private audio: HTMLAudioElement | null = null
   private urls = new Set<string>()
   private voicePick: SpeechSynthesisVoice | null = null
+  private waitVoices: Promise<void> | null = null
+  /** 上一次是"打断正在播的内容"，Chrome 在这种情况会吞掉紧接着的 speak() */
+  private interrupted = false
+  /** 每次朗读一个编号：旧循环看到编号变了就闭嘴，避免打断后两段一起念 */
+  private runId = 0
 
   onstate?: (state: SpeakState) => void
   onerror?: (message: string) => void
@@ -25,6 +32,8 @@ export class Speaker {
 
   stop(): void {
     this.cancelled = true
+    this.runId += 1
+    this.interrupted = this.state === 'speaking'
     try {
       window.speechSynthesis?.cancel()
     } catch {
@@ -54,12 +63,13 @@ export class Speaker {
     const sentences = splitSentences(speech)
     if (!sentences.length) return
 
+    const run = ++this.runId
     this.setState('speaking')
     try {
       if (cfg.voice.mode === 'volc' && cfg.voice.workerUrl) {
-        await this.speakVolc(cfg, sentences)
+        await this.speakVolc(cfg, sentences, run)
       } else {
-        await this.speakBrowser(sentences, cfg.voice.speed)
+        await this.speakBrowser(sentences, cfg.voice.speed, run)
       }
     } catch (err) {
       if (!this.cancelled) this.onerror?.((err as Error).message || '朗读失败')
@@ -91,10 +101,36 @@ export class Speaker {
     return this.voicePick
   }
 
-  private utter(text: string, rate: number): Promise<void> {
-    return new Promise((resolve) => {
-      if (!window.speechSynthesis) {
+  /** Chrome 首次取声音列表是空的，要等 voiceschanged；这之前 speak 会静默失败 */
+  private voicesReady(): Promise<void> {
+    if (window.speechSynthesis?.getVoices().length) return Promise.resolve()
+    if (this.waitVoices) return this.waitVoices
+    this.waitVoices = new Promise<void>((resolve) => {
+      const synth = window.speechSynthesis
+      if (!synth) {
         resolve()
+        return
+      }
+      let settled = false
+      const finish = (): void => {
+        if (settled) return
+        settled = true
+        synth.removeEventListener('voiceschanged', finish)
+        resolve()
+      }
+      synth.addEventListener('voiceschanged', finish)
+      setTimeout(finish, 1200)
+    }).then(() => {
+      this.waitVoices = null
+    })
+    return this.waitVoices
+  }
+
+  private utterChunk(text: string, rate: number, run: number, retried = false): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const synth = window.speechSynthesis
+      if (!synth) {
+        reject(new Error('这个浏览器不支持语音朗读。'))
         return
       }
       const utterance = new SpeechSynthesisUtterance(text)
@@ -102,17 +138,98 @@ export class Speaker {
       utterance.rate = Math.min(2, Math.max(0.5, rate))
       const voice = this.pickVoice()
       if (voice) utterance.voice = voice
-      utterance.onend = () => resolve()
-      utterance.onerror = () => resolve()
-      window.speechSynthesis.speak(utterance)
+
+      let settled = false
+      let started = false
+      const timers: number[] = []
+      const clear = (): void => {
+        for (const id of timers) window.clearTimeout(id)
+      }
+      const finish = (err?: Error): void => {
+        if (settled) return
+        settled = true
+        clear()
+        if (err) reject(err)
+        else resolve()
+      }
+      // Chrome 偶尔把第一句吞掉：1.2 秒还没开始，就重发一次
+      const startGuard = window.setTimeout(() => {
+        if (settled || started) return
+        try {
+          synth.cancel()
+        } catch {
+          /* ignore */
+        }
+        if (!retried) {
+          void this.utterChunk(text, rate, run, true).then(resolve, reject)
+          settled = true
+          clear()
+          return
+        }
+        finish(new Error('这台电脑的朗读引擎没有出声：先在系统里装中文语音包，或改用火山语音。'))
+      }, 1200)
+      timers.push(startGuard)
+      // 引擎挂掉时 onend 永远不来：到点收手，别让按钮卡在"朗读中"
+      timers.push(
+        window.setTimeout(() => {
+          try {
+            synth.cancel()
+          } catch {
+            /* ignore */
+          }
+          finish()
+        }, Math.max(5000, text.length * 420)),
+      )
+
+      utterance.onstart = () => {
+        started = true
+      }
+      utterance.onend = () => finish()
+      utterance.onerror = (event) => {
+        const reason = (event as SpeechSynthesisErrorEvent).error || 'synthesis-failed'
+        if (reason === 'interrupted' || reason === 'canceled' || this.cancelled || run !== this.runId) {
+          finish()
+          return
+        }
+        if (!retried) {
+          void this.utterChunk(text, rate, run, true).then(resolve, reject)
+          settled = true
+          clear()
+          return
+        }
+        if (reason === 'not-allowed') finish(new Error('浏览器拦截了自动朗读，先在页面上点一下，再点喇叭。'))
+        else finish(new Error('朗读没有出声：换一个音色，或改用火山语音。'))
+      }
+      try {
+        synth.speak(utterance)
+      } catch (err) {
+        finish(err as Error)
+      }
     })
   }
 
-  private async speakBrowser(sentences: string[], rate: number): Promise<void> {
+  private async speakBrowser(sentences: string[], rate: number, run: number): Promise<void> {
     if (!window.speechSynthesis) throw new Error('这个浏览器不支持语音朗读。')
+    await this.voicesReady()
+    if (this.interrupted) {
+      // 上一次是被打断的：先让 cancel 落地，否则新句子不会出声
+      await delay(80)
+      try {
+        window.speechSynthesis.resume()
+      } catch {
+        /* ignore */
+      }
+      this.interrupted = false
+    }
+    if (!window.speechSynthesis.getVoices().length) {
+      throw new Error('这台电脑没有找到语音朗读引擎，先在系统里安装中文语音包。')
+    }
     for (const sentence of sentences) {
-      if (this.cancelled) return
-      await this.utter(sentence, rate)
+      if (this.cancelled || run !== this.runId) return
+      await this.utterChunk(sentence, rate, run)
+      if (this.cancelled || run !== this.runId) return
+      // 句子之间留一点缝，Chrome 连续 speak 容易把后一句吞掉
+      await delay(60)
     }
   }
 
@@ -152,16 +269,16 @@ export class Speaker {
     if (this.audio === audio) this.audio = null
   }
 
-  private async speakVolc(cfg: AgentConfig, sentences: string[]): Promise<void> {
+  private async speakVolc(cfg: AgentConfig, sentences: string[], run: number): Promise<void> {
     let next: Promise<string> | null = null
     for (let i = 0; i < sentences.length; i++) {
-      if (this.cancelled) return
+      if (this.cancelled || run !== this.runId) return
       const current = next ?? this.fetchTts(cfg, sentences[i])
       next = i + 1 < sentences.length ? this.fetchTts(cfg, sentences[i + 1]) : null
       // 预取下一句失败不能让整段朗读崩掉：这里单独吞掉，循环下一轮会重新取。
       next?.catch(() => undefined)
       const url = await current
-      if (this.cancelled) return
+      if (this.cancelled || run !== this.runId) return
       await this.playUrl(url)
       URL.revokeObjectURL(url)
       this.urls.delete(url)

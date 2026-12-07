@@ -62,7 +62,10 @@ export interface AgentConfig {
   persona: PersonaConfig
   behavior: BehaviorConfig
   appearance: AppearanceConfig
+  /** 手写的快捷问题；留空则由模型按本课内容自动生成 */
   quickPrompts: string[]
+  /** 自动生成几条快捷问题，0 表示不显示 */
+  quickCount: number
 }
 
 export type ConfigPatch = {
