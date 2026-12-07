@@ -1,0 +1,18 @@
+{
+  "name": "edu-agent-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "教学网页 AI 智能体套件：一个自定义元素，拷进课件即可用",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "tsc --noEmit && vite build && node scripts/sync-template.mjs",
+    "check": "tsc --noEmit",
+    "mock": "node scripts/mock-ark.mjs 8891",
+    "pack": "node scripts/sync-template.mjs && node scripts/pack.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}
