@@ -16,7 +16,8 @@ import { defaultAvatar, icons } from './ui/icons'
 import { createSettings, type SettingsHandle } from './ui/settings'
 import { Recorder } from './voice/recorder'
 import { BrowserASR, browserAsrAvailable, transcribeVolc } from './voice/asr'
-import { useVolc } from './config'
+import { transcribeArk } from './voice/ark'
+import { voiceEngine } from './config'
 import { Speaker } from './voice/tts'
 
 const uid = (): string =>
@@ -695,12 +696,7 @@ export class EduAgentElement extends HTMLElement {
     this.speaker.stop()
     this.speakingId = null
 
-    if (this.cfg.voice.mode === 'volc' && !this.cfg.voice.workerUrl.trim()) {
-      this.toast('还没填语音服务地址：设置里填一下，或改用浏览器自带')
-      return
-    }
-
-    if (!useVolc(this.cfg.voice)) {
+    if (voiceEngine(this.cfg) === 'browser') {
       if (!browserAsrAvailable()) {
         this.toast('这个浏览器不支持语音识别，请在设置里改用火山语音')
         return
@@ -752,7 +748,7 @@ export class EduAgentElement extends HTMLElement {
 
   private stopRecording(): void {
     if (this.recState !== 'recording') return
-    if (!useVolc(this.cfg.voice)) {
+    if (voiceEngine(this.cfg) === 'browser') {
       this.asr.stop()
       this.setState('idle')
       return
@@ -774,7 +770,10 @@ export class EduAgentElement extends HTMLElement {
     this.setState('transcribing')
     this.toast('转写中…')
     try {
-      const text = await transcribeVolc(this.cfg, pcm)
+      const text =
+        voiceEngine(this.cfg) === 'ark'
+          ? await transcribeArk(this.cfg, pcm)
+          : await transcribeVolc(this.cfg, pcm)
       const existing = this.input.value.trim()
       this.input.value = existing ? `${existing} ${text}` : text
       this.resizeInput()
