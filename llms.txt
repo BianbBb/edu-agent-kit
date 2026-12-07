@@ -24,6 +24,6 @@
 
 - 执行契约与验收：`AGENTS.md`
 - 接口与行为规格：`SPEC.md`
-- 老师的提示词：`docs/agent-prompt.md`
+- 老师的提示词：`提示词.md`；给人看的接入步骤：`接入指南.md`
 - 配置项与皮肤：`docs/integration.md`
 - 语音排查：`docs/voice.md`

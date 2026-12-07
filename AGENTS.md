@@ -140,7 +140,9 @@ document.querySelector('edu-agent').selfTest()
 | `dist/` | 构建产物，唯一需要拷走的文件 |
 | `demo/` | 演示课件（英语阅读课，可直接双击） |
 | `templates/starter/` | 给老师改的空模板 |
-| `docs/` | `agent-prompt.md` 是给老师的提示词，其余是给人看的 |
+| `提示词.md` | 给老师复制的一句话提示词（让 AI 接页面） |
+| `接入指南.md` | 老师看的接入步骤，含 Key、验收与排错 |
+| `docs/` | 技术细节：属性表、语音、发布流程 |
 
 ## 约定
 

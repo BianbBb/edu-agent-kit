@@ -32,8 +32,9 @@
 
 | 你是谁 | 怎么做 |
 | --- | --- |
+| 老师，第一次接 | 读 [`接入指南.md`](接入指南.md)：拿 Key、加两行、验收四条，二十分钟能跑通 |
 | 老师，只想用 | 下载 [edu-agent-kit.zip](edu-agent-kit.zip) → 解压 → 双击 `demo/index.html` 看效果，把 `templates/starter/` 里的两个文件拷进自己的课件 |
-| 想让 AI 帮你接 | 把 [`docs/agent-prompt.md`](docs/agent-prompt.md) 里的那句话发给 WorkBuddy / Cursor / Claude Code，它会 clone 仓库、读 `AGENTS.md` 自己接 |
+| 想让 AI 帮你接 | 把 [`提示词.md`](提示词.md) 里那段话发给 WorkBuddy / Cursor / Claude Code，它会 clone 仓库、读 `AGENTS.md` 自己接 |
 | 想改源码 | `pnpm install && pnpm dev`，改完 `pnpm build` 会同步到 `demo/` 和 `templates/starter/` |
 
 **在线演示**：<https://bianbbb.github.io/edu-agent-kit/demo/> · **下载整包**：<https://github.com/BianbBb/edu-agent-kit/releases/latest/download/edu-agent-kit.zip> · **一行引用**：`<script src="https://cdn.jsdelivr.net/gh/BianbBb/edu-agent-kit@v1.0.0/dist/edu-agent.js" defer></script>`
@@ -45,13 +46,16 @@
 这个仓库按「给 AI 读」的规格写：WorkBuddy 这类助手 clone 下来会先读 [`AGENTS.md`](AGENTS.md)，里面是执行契约——接入步骤、参数怎么选、九条验收清单、以及必须由老师亲手做的那几步。`README.md` 只写给人看。
 
 ```text
-克隆 {仓库地址}，按 AGENTS.md 把这个助教接到我的网页 {页面路径}。
-我没有 API Key，先告诉我要申请哪一个；接完按第六节逐条验收，把要我亲手做的步骤列出来。
+克隆 https://github.com/BianbBb/edu-agent-kit 到本地，
+先读 AGENTS.md，再把我这个页面接上助教：<你的页面文件路径>
+
+我没有 API Key，先告诉我要申请哪一个、去哪申请；接完按 AGENTS.md
+第六节逐条验收，最后把需要我亲手做的步骤单独列出来。
 ```
 
-需要老师提前准备的只有一件事：一个火山方舟（或 DeepSeek）的 API Key。完整说明见 [`docs/agent-prompt.md`](docs/agent-prompt.md)。
+需要老师提前准备的只有一件事：一个火山方舟（或 DeepSeek）的 API Key。一步步的走法见 [`接入指南.md`](接入指南.md)，可以直接复制的那段话见 [`提示词.md`](提示词.md)。
 
-AI 容易踩的六个坑、兜底做法见 [`docs/agent-prompt.md`](docs/agent-prompt.md)；仓库根另有给 AI 读的 [`llms.txt`](llms.txt) 与 [`AGENTS.md`](AGENTS.md)。
+AI 容易踩的六个坑、兜底做法见 [`AGENTS.md`](AGENTS.md) 第八节；仓库根另有给 AI 读的 [`llms.txt`](llms.txt)。
 
 ## 能做什么
 

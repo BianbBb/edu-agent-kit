@@ -80,7 +80,7 @@
 ```text
 HTTP 200
 {"id":"0217966219254245f505d6745d4b07a5efbd0dd2f16cfcbb8ca16","model":"doubao-seed-audio-1-5-261128",
- "content":{"audios":[{"url":"https://ark-acg-cn-beijing.tos-cn-beijing.volces.com/.../10606575641295568994.mp3?..."}]},
+ "content":{"audios":[{"url":"https://ark-acg-cn-beijing.tos-cn-beijing.volces.com/.../10606575641295568994.mp3?<签名参数省略>"}]},
  "output_format":"mp3","created":1796621925,"usage":{"duration_ms":5000,"final_duration_ms":4727}}
 ```
 
