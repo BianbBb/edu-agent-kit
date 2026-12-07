@@ -15,6 +15,8 @@ export interface Message {
 }
 
 export interface LLMConfig {
+  /** 哪家的接口：决定默认地址、模型清单和 Key 教程 */
+  provider: 'ark' | 'deepseek'
   baseUrl: string
   model: string
   apiKey: string
