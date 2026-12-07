@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p site
           cp -r demo templates dist site/
-          cp README.md site/
+          cp index.html README.md site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
