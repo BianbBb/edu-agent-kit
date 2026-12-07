@@ -38,6 +38,7 @@ export function defaultConfig(): AgentConfig {
       model: DEFAULT_MODEL,
       apiKey: '',
       temperature: 0.7,
+      thinking: false,
     },
     voice: {
       mode: 'auto',
@@ -114,6 +115,7 @@ export function sanitize(raw: unknown, base: AgentConfig): AgentConfig {
       model: str(llm.model, base.llm.model),
       apiKey: str(llm.apiKey, base.llm.apiKey),
       temperature: num(llm.temperature, base.llm.temperature, 0, 2),
+      thinking: bool(llm.thinking, base.llm.thinking),
       maxTokens:
         typeof llm.maxTokens === 'number' && llm.maxTokens > 0 ? Math.floor(llm.maxTokens) : base.llm.maxTokens,
     },

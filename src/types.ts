@@ -20,6 +20,8 @@ export interface LLMConfig {
   apiKey: string
   temperature: number
   maxTokens?: number
+  /** 让模型先想再答（只对方舟内置接口生效，默认关：课堂上等不起） */
+  thinking: boolean
 }
 
 export interface VoiceConfig {
