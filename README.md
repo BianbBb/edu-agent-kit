@@ -4,7 +4,8 @@
 
 不是聊天站，是**嵌进课件的零件**：一行标签注册成自定义元素，外观用属性调，API 在页面上填，密钥只留在这台电脑的浏览器里。
 
-- 单文件 80 KB（gzip 27 KB），无框架、无运行时依赖，双击 `index.html` 也能跑
+- 单文件 90 KB（gzip 31 KB），无框架、无运行时依赖，双击 `index.html` 也能跑
+- 两家模型商：火山方舟（豆包）与 DeepSeek，都是浏览器直连；默认关掉深度思考，首字 4 秒左右
 - 语音三路：方舟直连（和对话同一个 Key，开箱即用）/ 火山豆包（走自带 Worker，音色更稳）/ 浏览器自带（零配置兜底）
 - 三套皮肤、三种摆放、自动按屏宽切密度；所有 UI 在 Shadow DOM 里，不会污染课件样式
 
@@ -15,7 +16,7 @@
 <script src="./edu-agent.js"></script>
 ```
 
-打开页面 → 点助教右上角的齿轮 → 填火山方舟 API Key。密钥只存在这台浏览器：填一次，同域名下的其它课件都能用；人设与外观按页面各记各的。
+打开页面 → 点助教右上角的齿轮 → 选模型商（方舟 / DeepSeek）→ 填 Key。密钥只存在这台浏览器：填一次，同域名下的其它课件都能用；人设与外观按页面各记各的。
 
 设置面板只有两档：**初级**是 Key、三张模型卡片（深度 / 均衡 / 极速）、语音方式和「主题 / 怎么出现 / 大小 / 位置 / 主色」几个胶囊组；**高级**收在折叠里（模型 ID、接口地址、温度），老师不用碰。头像默认一张内置图案，点一下可以换成自己的图片；页面范围点一下就能在页面上圈；主色有八个色块加一个自己调的取色面板；快捷问题只填条数，内容由模型按本课现拟，贴在输入框正上方。
 
@@ -26,6 +27,20 @@
 | ![模型与 Key](docs/settings-model.png) | ![主题与主色](docs/settings-look.png) |
 
 完整的可改模板在 [`templates/starter/`](templates/starter/)，或者下载 [edu-agent-kit.zip](edu-agent-kit.zip) 解压双击。
+
+## 让 AI 帮你接（复制一段话）
+
+不想自己改 HTML：把这段丢给 Cursor / Claude Code / Trae，再补上仓库地址，它会把文件放好、选好主题、加好标签。
+
+```text
+请给这个教学网页加一个教学智能体，组件来自开源项目 edu-agent-kit：<仓库地址>。
+把 dist/edu-agent.js 复制到页面同级目录，在 </body> 前加 <script src="edu-agent.js" defer></script>
+和 <edu-agent name="小助教" theme="warm" layout="floating" context-selector="main"></edu-agent>。
+主题按页面气质选（白底暖色 warm / 宣纸墨绿 ink / 深色理科 lab），长文用 layout="sidebar"。
+不要写任何 API Key；交付时告诉我点右下角齿轮自己填。改完自检：悬浮球在、开场白和三条推荐在、发一句能流式回。
+```
+
+完整规则、AI 容易踩的六个坑、验收清单见 [`docs/agent-prompt.md`](docs/agent-prompt.md)；仓库根还有给 AI 读的 [`llms.txt`](llms.txt) 与 [`AGENTS.md`](AGENTS.md)。
 
 ## 能做什么
 

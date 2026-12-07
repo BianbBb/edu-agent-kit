@@ -34,12 +34,43 @@ interface Option {
   colors?: [string, string]
 }
 
-/** 老师只认名字：模型 ID 藏在高级设置里，这里给三档白话说清差别 */
-const MODELS: Option[] = [
-  { id: 'doubao-seed-2-1-pro-260915', name: '深度版', desc: '复杂题、长解释，回答最细' },
-  { id: 'doubao-seed-2-1-lite-260915', name: '均衡版', desc: '日常答疑够用，速度与质量平衡' },
-  { id: 'doubao-seed-2-1-turbo-260628', name: '极速版', desc: '最快最省，适合全班轮流提问' },
+interface Provider {
+  id: 'ark' | 'deepseek'
+  name: string
+  baseUrl: string
+  keyPlace: string
+  keyPlaceholder: string
+  models: Option[]
+}
+
+/** 老师只认名字：模型 ID 藏在高级设置里，这里给几档白话说清差别 */
+const PROVIDERS: Provider[] = [
+  {
+    id: 'ark',
+    name: '火山方舟',
+    baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+    keyPlace: '火山方舟',
+    keyPlaceholder: '粘贴火山方舟的 API Key',
+    models: [
+      { id: 'doubao-seed-2-1-pro-260915', name: '深度版', desc: '复杂题、长解释，回答最细' },
+      { id: 'doubao-seed-2-1-lite-260915', name: '均衡版', desc: '日常答疑够用，速度与质量平衡' },
+      { id: 'doubao-seed-2-1-turbo-260628', name: '极速版', desc: '最快最省，适合全班轮流提问' },
+    ],
+  },
+  {
+    id: 'deepseek',
+    name: 'DeepSeek',
+    baseUrl: 'https://api.deepseek.com/v1',
+    keyPlace: 'DeepSeek 开放平台',
+    keyPlaceholder: '粘贴 DeepSeek 的 sk-… Key',
+    models: [
+      { id: 'deepseek-chat', name: '深度对话', desc: '快、便宜，适合日常答疑' },
+      { id: 'deepseek-reasoner', name: '深度推理', desc: '先推理再答，难题更准，慢一些' },
+    ],
+  },
 ]
+
+const providerOf = (id: string): Provider => PROVIDERS.find((p) => p.id === id) ?? PROVIDERS[0]
 
 const THEMES: Option[] = [
   { id: 'warm', name: '米黄', colors: ['#FBF7EF', '#C96F4A'] },
@@ -123,6 +154,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
     draft = sanitize(
       {
         llm: {
+          provider: current.llm.provider,
           apiKey: val('llm.apiKey', current.llm.apiKey),
           model: val('llm.model', current.llm.model),
           baseUrl: val('llm.baseUrl', current.llm.baseUrl),
@@ -181,7 +213,8 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
 
   function modelPanel(): string {
     const c = draft
-    const cards = MODELS.map((m) => {
+    const provider = providerOf(c.llm.provider)
+    const cards = provider.models.map((m) => {
       const on = c.llm.model === m.id
       return `<button type="button" class="card" role="radio" data-model="${m.id}" aria-checked="${on}">
         <span><b>${m.name}</b><small>${m.desc}</small></span>
@@ -190,15 +223,32 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
     }).join('')
 
     return `<section data-panel="model" ${tab === 'model' ? '' : 'hidden'}>
-      ${field('API Key', textInput('llm.apiKey', c.llm.apiKey, '粘贴火山方舟的 API Key', 'password'))}
+      <div class="field">
+        <label>用哪家的模型</label>
+        <div class="seg" data-provider-group>
+          ${PROVIDERS.map(
+            (p) =>
+              `<button type="button" data-provider="${p.id}" aria-pressed="${p.id === provider.id}">${p.name}</button>`,
+          ).join('')}
+        </div>
+      </div>
+      ${field('API Key', textInput('llm.apiKey', c.llm.apiKey, provider.keyPlaceholder, 'password'))}
       <details class="fold">
-        <summary>还没有 Key？三步拿到</summary>
-        <ol>
+        <summary>还没有 Key？${provider.id === 'deepseek' ? '两步' : '三步'}拿到</summary>
+        ${
+          provider.id === 'deepseek'
+            ? `<ol>
+          <li>手机号登录 <a href="https://platform.deepseek.com/" target="_blank" rel="noreferrer">DeepSeek 开放平台</a>，在「充值」里充一点余额（按量扣，几块钱能问很多次）。</li>
+          <li>左侧「API keys」→「创建 API key」，复制那串 <code>sk-…</code>，粘到上面。</li>
+        </ol>
+        <p class="hint">DeepSeek 不用实名认证、不用开通模型，这是它比方舟省事的地方；Key 只存在这台电脑的浏览器里。</p>`
+            : `<ol>
           <li>手机号登录 <a href="https://www.volcengine.com/" target="_blank" rel="noreferrer">火山引擎</a>，先在右上角「认证享权益」完成实名认证——不认证开不了模型。</li>
           <li>进 <a href="https://console.volcengine.com/ark" target="_blank" rel="noreferrer">火山方舟控制台</a>，左侧「API Key 管理」→「创建 API Key」，复制那串字符（一个账号最多 50 个）。</li>
           <li>左侧「开通管理」里开通要用的豆包模型（新账号有免费额度），回到这里粘贴。</li>
         </ol>
-        <p class="hint">Key 属于当前项目，换项目要重新建；只存在这台电脑的浏览器里，同域名下的其它课件不用再填。</p>
+        <p class="hint">Key 属于当前项目，换项目要重新建；只存在这台电脑的浏览器里，同域名下的其它课件不用再填。</p>`
+        }
       </details>
       <div class="field">
         <label>用哪个模型</label>
@@ -209,10 +259,10 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
         <div class="field">
           <label>模型 ID</label>
           <input name="llm.model" value="${esc(c.llm.model)}" list="ea-models" spellcheck="false" autocomplete="off">
-          <datalist id="ea-models">${MODELS.map((m) => `<option value="${m.id}">${m.name}</option>`).join('')}</datalist>
-          <div class="hint">控制台里模型名称右边那串，形如 doubao-seed-…</div>
+          <datalist id="ea-models">${PROVIDERS.flatMap((p) => p.models).map((m) => `<option value="${m.id}">${m.name}</option>`).join('')}</datalist>
+          <div class="hint">模型的准确名字，形如 ${provider.id === 'deepseek' ? 'deepseek-chat' : 'doubao-seed-…'}</div>
         </div>
-        ${field('接口地址', textInput('llm.baseUrl', c.llm.baseUrl, 'https://ark.cn-beijing.volces.com/api/v3'))}
+        ${field('接口地址', textInput('llm.baseUrl', c.llm.baseUrl, provider.baseUrl))}
         <div class="field">
           <label>回答风格</label>
           ${range('llm.temperature', c.llm.temperature, 0, 1, 0.1, '稳妥', '发散')}
@@ -518,7 +568,7 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
 
   sheet.addEventListener('click', (event) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>(
-      '[data-act],[data-tab],[data-test],[data-toggle],[data-seg-val],[data-model],[data-swatch]',
+      '[data-act],[data-tab],[data-test],[data-toggle],[data-seg-val],[data-model],[data-swatch],[data-provider]',
     )
     if (!target) return
 
@@ -545,6 +595,18 @@ export function createSettings(deps: SettingsDeps): SettingsHandle {
       if (!group) return
       if (group === 'appearance.position' && draft.appearance.layout === 'inline') return
       setSeg(group, segVal)
+      return
+    }
+
+    const providerId = target.dataset.provider
+    if (providerId === 'ark' || providerId === 'deepseek') {
+      syncFromDom()
+      const p = providerOf(providerId)
+      draft.llm.provider = p.id
+      draft.llm.baseUrl = p.baseUrl
+      if (!p.models.some((m) => m.id === draft.llm.model)) draft.llm.model = p.models[0].id
+      render()
+      preview()
       return
     }
 

@@ -19,6 +19,7 @@ export class AgentError extends Error {
 function friendly(status: number, detail: string): AgentError {
   const trimmed = detail.trim().slice(0, 300)
   if (status === 401) return new AgentError('auth', 'API Key 无效，去控制台确认没有复制错。')
+  if (status === 402) return new AgentError('balance', '账户余额不够了，去控制台充一点再试。')
   if (status === 403) return new AgentError('auth', '这个 Key 没有该模型的权限，检查项目是否一致。')
   if (status === 404) return new AgentError('model', '模型还没开通或 ID 写错了：去控制台的「开通管理」开通它。')
   if (status === 429) return new AgentError('rate', '请求太频繁或免费额度用完了，等一会儿再试。')

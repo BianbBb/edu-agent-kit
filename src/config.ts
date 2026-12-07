@@ -34,6 +34,7 @@ export function voiceEngine(cfg: AgentConfig): VoiceEngine {
 export function defaultConfig(): AgentConfig {
   return {
     llm: {
+      provider: 'ark',
       baseUrl: ARK_BASE,
       model: DEFAULT_MODEL,
       apiKey: '',
@@ -111,6 +112,7 @@ export function sanitize(raw: unknown, base: AgentConfig): AgentConfig {
 
   return {
     llm: {
+      provider: pick(llm.provider, ['ark', 'deepseek'] as const, base.llm.provider),
       baseUrl: str(llm.baseUrl, base.llm.baseUrl).replace(/\/+$/, ''),
       model: str(llm.model, base.llm.model),
       apiKey: str(llm.apiKey, base.llm.apiKey),

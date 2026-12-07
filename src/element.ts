@@ -72,6 +72,7 @@ export class EduAgentElement extends HTMLElement {
       'density',
       'position',
       'accent',
+      'provider',
       'name',
       'greeting',
       'context-selector',
@@ -332,6 +333,15 @@ export class EduAgentElement extends HTMLElement {
     if (greeting) this.cfg.persona.greeting = greeting
     const contextSelector = this.getAttribute('context-selector')
     if (contextSelector !== null) this.cfg.behavior.contextSelector = contextSelector
+    // 换模型商：地址和默认模型一起切过去，已有的同家模型保留
+    const provider = this.getAttribute('provider')
+    if (provider === 'ark' || provider === 'deepseek') {
+      const sameFamily = this.cfg.llm.model.startsWith(provider === 'deepseek' ? 'deepseek-' : 'doubao-')
+      this.cfg.llm.provider = provider
+      this.cfg.llm.baseUrl =
+        provider === 'deepseek' ? 'https://api.deepseek.com/v1' : 'https://ark.cn-beijing.volces.com/api/v3'
+      if (!sameFamily) this.cfg.llm.model = provider === 'deepseek' ? 'deepseek-chat' : 'doubao-seed-2-1-lite-260915'
+    }
     // 做网页的人把语音服务地址写死在标签上，老师和学生都不用管这一项
     const workerUrl = this.getAttribute('worker-url')
     if (workerUrl) this.cfg.voice.workerUrl = workerUrl.replace(/\/+$/, '')

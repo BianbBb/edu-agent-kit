@@ -1,0 +1,23 @@
+# edu-agent-kit
+
+> 教学网页用的 AI 助教自定义元素。单文件、零依赖、Shadow DOM 隔离，`file://` 可跑。
+
+## 一句话接入
+
+```html
+<script src="edu-agent.js" defer></script>
+<edu-agent name="小助教" theme="warm" layout="floating" context-selector="main"></edu-agent>
+```
+
+## AI 助手接入说明
+
+- 详细提示词：docs/agent-prompt.md
+- 接口与行为规格：SPEC.md
+- 配置项：docs/integration.md
+
+## 要点
+
+- 文件：dist/edu-agent.js（IIFE，无需构建工具）
+- 属性：name / theme(warm|ink|lab) / layout(floating|sidebar|inline) / density / accent / context-selector / quick-count / worker-url
+- 密钥：只在页面齿轮里填，存 localStorage，不进 HTML
+- 模型：火山方舟（豆包）或 DeepSeek，浏览器直连
