@@ -1,0 +1,94 @@
+# 接入
+
+## 最小接入
+
+```html
+<edu-agent name="小绿" theme="warm" layout="floating"></edu-agent>
+<script src="./edu-agent.js"></script>
+```
+
+`edu-agent.js` 和页面放同一目录，或者换成任意可访问的地址。元素出现的位置不影响悬浮球的定位，`inline` 布局才占位。
+
+## 标签属性
+
+| 属性 | 取值 | 默认 | 作用 |
+| --- | --- | --- | --- |
+| `name` | 任意文本 | 助教 | 面板顶部的称呼，也是悬浮球的缩写 |
+| `theme` | `warm` `ink` `lab` | `warm` | 配色主题 |
+| `layout` | `floating` `sidebar` `inline` | `floating` | 悬浮球 / 贴边抽屉 / 嵌进页面 |
+| `density` | `auto` `compact` `comfortable` | `auto` | `auto` 按屏宽切，桌面更宽更高 |
+| `position` | `left` `right` | `right` | 悬浮与抽屉在哪一侧 |
+| `accent` | 十六进制色 | 主题色 | 换强调色，例如 `#2f6b4f` |
+| `greeting` | 任意文本 | 问我这节课的任何问题 | 空白对话时的第一句 |
+| `context-selector` | CSS 选择器 | 整页 | 助教能读到哪一块的正文 |
+| `config` | JSON 文件路径 | — | 默认配置，可被设置面板覆盖 |
+| `open` | 布尔属性 | — | 出现时直接展开 |
+
+## JS 方法
+
+```js
+const agent = document.querySelector('edu-agent')
+
+agent.send('这道题的第二步为什么这么变形？')   // 以学生身份发一条
+agent.open(); agent.close()
+agent.configure({ persona: { name: '小绿' } }) // 局部改，改一项不影响其他
+agent.clear()                                   // 清空当前页的对话
+agent.exportConfig()                            // 不含密钥的配置 JSON
+```
+
+页面里的快捷入口：
+
+```js
+EduAgent.ask('帮我讲讲这一页')       // 默认取第一个 edu-agent
+EduAgent.configure({ appearance: { theme: 'ink' } })
+```
+
+## configure 能改什么
+
+只写要改的那一项，其余保持原样：
+
+```js
+agent.configure({
+  persona: { name: '小绿', greeting: '我是这节课的助教。' },
+  behavior: {
+    gradeLevel: '高一',        // 学段，决定用词深浅
+    subject: '生物',           // 学科
+    courseContext: '光反应与暗反应…', // 这一课的要点，写一句最有用的
+    contextSelector: 'main',   // 只读正文，别读导航和页脚
+    socratic: true,            // 先给提示、不直接报答案
+    allowGeneral: false        // 只聊这节课，跑题就拉回来
+  },
+  quickPrompts: ['这一步没听懂', '举个例子']  // 最多 6 条
+})
+```
+
+## 皮肤
+
+主题只换变量。想微调，在页面上覆盖 CSS 变量即可（作用在你自己的页面，不进 Shadow DOM）：
+
+```css
+edu-agent {
+  --ea-accent: #2f6b4f;   /* 强调色，按钮与链接 */
+  --ea-radius: 12px;      /* 圆角 */
+  --ea-font: "Songti SC", serif;
+  --ea-panel-w: 400px;
+  --ea-panel-h: 600px;
+}
+```
+
+想整体换风格，复制 `src/ui/styles.ts` 里的某个主题块改颜色，或者提一个 PR 加第四套。
+
+## 配置优先级
+
+`默认值` ← `标签属性` ← `config.json` ← `设置面板保存的值`
+
+`config.json` 适合放「这一课统一用的人设和外观」，但要用 http 打开（`file://` 下浏览器不给读本地 JSON）。双击打开的场景，改用标签属性和 `configure()`。
+
+## 用在自己的课件里
+
+1. 把 `edu-agent.js` 拷进课件目录
+2. 课件末尾加 `<edu-agent …></edu-agent>` 和一行 `<script>`
+3. 打开页面，齿轮里填 Key
+4. 设置只会记住这台电脑的这个浏览器；换设备要重填一次
+
+同一个浏览器里，不同页面（路径不同）的对话记录分开存，设置共用。

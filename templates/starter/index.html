@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>这一课</title>
+<!--
+  教学页模板：改三处就能用
+  1. 下面 <style> 里的 :root 变量 —— 配色
+  2. <main> 里的内容 —— 你的课件
+  3. 文件末尾 <edu-agent> 的三个属性 —— 助教名字、外观
+
+  API 填在页面里的设置面板（齿轮）中，不写进这个文件。
+-->
+<style>
+  :root {
+    --ink: #2b2118;
+    --muted: #7a6a58;
+    --paper: #fdfaf3;
+    --accent: #c96f4a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.8 "Songti SC", "Noto Serif SC", Georgia, serif;
+  }
+  .page { max-width: 820px; margin: 0 auto; padding: 56px 24px 120px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 32px; font-size: 15px; }
+  h2 { font-size: 19px; margin: 32px 0 8px; font-weight: 600; }
+  p { margin: 8px 0; }
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: #f7f1e6;
+    padding: 14px 18px;
+    border-radius: 0 10px 10px 0;
+    margin: 18px 0;
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>这一课的标题</h1>
+  <p class="sub">科目 · 年级 · 第几章</p>
+
+  <h2>先读这一段</h2>
+  <p>把这段替换成你的正文。右边（或右下角）的助教会读到这一页的文字，学生可以直接问不懂的地方。</p>
+
+  <div class="callout">
+    需要强调的结论放这里。助教看到的是整页文字，所以写清楚术语，它提问时才会用你的词。
+  </div>
+
+  <h2>想一想</h2>
+  <p>把课堂任务、讨论题写在这里。</p>
+</main>
+
+<!-- 助教：name 是称呼，theme 可选 warm / ink / lab，layout 可选 floating / sidebar / inline -->
+<edu-agent name="助教" theme="warm" layout="floating" density="auto"></edu-agent>
+
+<!-- 换行用回车发送，Shift+回车换行 -->
+<script src="./edu-agent.js"></script>
+<script>
+  // 可选：把学段、科目、这一课的要点直接给助教，回答会更贴合课堂。
+  document.querySelector('edu-agent').configure({
+    behavior: {
+      gradeLevel: '高一',
+      subject: '生物',
+      courseContext: '光反应与暗反应的区别，以及突然停止光照后 C₃、C₅ 的变化。'
+    },
+    quickPrompts: ['这一步没听懂', '举个例子', '出两道题练练']
+  })
+</script>
+</body>
+</html>

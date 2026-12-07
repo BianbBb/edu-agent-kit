@@ -1,0 +1,9 @@
+name = "edu-agent-voice"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# 非密钥配置放这里。
+# 密钥不要写进 [vars]，用 `wrangler secret put` 写入：
+#   VOICE_API_KEY、VOICE_APPID、可选 ARK_API_KEY
+[vars]
+ALLOWED_ORIGINS = "*"

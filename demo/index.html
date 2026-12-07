@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光合作用 · 高一生物</title>
+<style>
+  :root {
+    --ink: #2b2118;
+    --muted: #7a6a58;
+    --paper: #fdfaf3;
+    --line: #e6dccb;
+    --accent: #2f6b4f;
+    --warm: #c96f4a;
+    --measure: 68ch;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.75 "Songti SC", "Noto Serif SC", Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 56px 28px 120px; }
+
+  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .eyebrow { font-size: 13px; letter-spacing: .18em; color: var(--warm); }
+  h1 { font-size: 40px; line-height: 1.15; margin: 10px 0 6px; font-weight: 600; letter-spacing: .01em; }
+  .sub { color: var(--muted); margin: 0 0 34px; font-size: 15px; }
+  .rule { height: 1px; background: var(--line); margin: 34px 0; }
+
+  .lead { font-size: 17px; max-width: var(--measure); margin: 0 0 30px; }
+  .lead strong { background: linear-gradient(transparent 62%, #f4dfae 62%); padding: 0 2px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  section.card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fffdf8;
+    padding: 20px 22px 22px;
+  }
+  section.card h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; display: flex; gap: 10px; align-items: center; }
+  section.card h2 span { color: var(--warm); font-family: ui-monospace, monospace; font-size: 13px; }
+  section.card p { margin: 6px 0 0; color: #4a3d2f; }
+  section.card .unit { color: var(--muted); font-size: 13px; }
+
+  figure.flow { margin: 26px 0 0; padding: 22px; border-radius: 14px; background: #f5efe2; }
+  figure.flow svg { width: 100%; height: auto; display: block; }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 12px; }
+
+  .task { margin-top: 26px; padding: 20px 22px; border-left: 3px solid var(--accent); background: #f2f6f0; border-radius: 0 12px 12px 0; }
+  .task h2 { margin: 0 0 8px; font-size: 17px; }
+  .task ol { margin: 8px 0 0; padding-left: 20px; }
+  .task li { margin: 4px 0; }
+
+  footer { margin-top: 44px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) { h1 { font-size: 30px; } .page { padding: 36px 18px 96px; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <span class="eyebrow">高一生物 · 必修一</span>
+  </header>
+  <h1>光合作用：光能怎么变成糖</h1>
+  <p class="sub">第 5 章 细胞的能量供应和利用 · 课堂用页</p>
+
+  <p class="lead">叶绿体像一座<strong>双层膜的工厂</strong>：类囊体薄膜负责把光能变成 ATP 和 NADPH，基质负责把这些“现金”花在二氧化碳上，最终存成糖。</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>光反应 <span>类囊体薄膜</span></h2>
+      <p>色素吸收光能，水在光下分解出 O₂，同时生成 ATP 与 NADPH。</p>
+      <p class="unit">产物不存粮，只当“能量货币”，马上交给暗反应。</p>
+    </section>
+    <section class="card">
+      <h2>暗反应 <span>叶绿体基质</span></h2>
+      <p>CO₂ 先被 C₅ 固定成 C₃，再在 ATP、NADPH 供能下被还原，一部分变糖，一部分再生 C₅。</p>
+      <p class="unit">没有光也能短时进行，停了光反应就会断电。</p>
+    </section>
+    <section class="card">
+      <h2>两个变量 <span>实验常考</span></h2>
+      <p>光照强度影响光反应速率；CO₂ 浓度影响暗反应速率。任一处先“卡住”，整体都上不去。</p>
+      <p class="unit">限制因子会随条件变化而转移。</p>
+    </section>
+  </div>
+
+  <figure class="flow">
+    <svg viewBox="0 0 720 150" role="img" aria-label="光反应与暗反应的物质与能量流向">
+      <defs>
+        <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#8a7a64"/>
+        </marker>
+      </defs>
+      <rect x="16" y="44" width="180" height="64" rx="10" fill="#fff8e6" stroke="#e0cfa8"/>
+      <text x="106" y="72" text-anchor="middle" font-size="15" fill="#2b2118">光反应</text>
+      <text x="106" y="92" text-anchor="middle" font-size="12" fill="#7a6a58">H₂O → O₂ + ATP + NADPH</text>
+
+      <line x1="200" y1="76" x2="300" y2="76" stroke="#8a7a64" stroke-width="1.6" marker-end="url(#a)"/>
+      <text x="250" y="66" text-anchor="middle" font-size="11" fill="#7a6a58">ATP / NADPH</text>
+
+      <rect x="304" y="44" width="180" height="64" rx="10" fill="#eef5ea" stroke="#c8dcc0"/>
+      <text x="394" y="72" text-anchor="middle" font-size="15" fill="#2b2118">暗反应</text>
+      <text x="394" y="92" text-anchor="middle" font-size="12" fill="#7a6a58">CO₂ → C₃ → 糖 + C₅</text>
+
+      <line x1="488" y1="76" x2="588" y2="76" stroke="#8a7a64" stroke-width="1.6" marker-end="url(#a)"/>
+      <text x="538" y="66" text-anchor="middle" font-size="11" fill="#7a6a58">C₆H₁₂O₆</text>
+      <text x="640" y="80" font-size="26" fill="#c96f4a">糖</text>
+    </svg>
+    <figcaption>光反应供能，暗反应耗能；两条线在叶绿体里首尾相接。</figcaption>
+  </figure>
+
+  <div class="task">
+    <h2>课堂任务</h2>
+    <ol>
+      <li>把“突然停止光照”后 C₃、C₅ 的变化各写一句，并说明理由。</li>
+      <li>用“工厂”比喻向同桌解释限制因子，举一个校园里的例子。</li>
+    </ol>
+  </div>
+
+  <footer>点击右下角的助教，可以就这一页随时提问。</footer>
+</main>
+
+<edu-agent name="小绿" layout="floating" theme="warm" density="auto"></edu-agent>
+
+<script src="./edu-agent.js"></script>
+<script>
+  document.querySelector('edu-agent').configure({
+    behavior: { contextSelector: 'main', gradeLevel: '高一', subject: '生物', socratic: true },
+    persona: { greeting: '我是这节课的助教。光合作用哪一步没看懂？也可以直接问这一页上的内容。' },
+    quickPrompts: ['光反应和暗反应怎么区分？', '为什么突然黑暗后 C₃ 会增多？', '用工厂比喻讲一遍']
+  })
+</script>
+</body>
+</html>

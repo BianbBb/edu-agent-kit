@@ -1,0 +1,79 @@
+# edu-agent-kit · 教学网页的 AI 助教
+
+给课件加一个能随时提问的助教。拷一个文件夹，加一行 `<script>`，页面右下角就有一个。
+
+不是聊天站，是**嵌进课件的零件**：一行标签注册成自定义元素，外观用属性调，API 在页面上填，密钥只留在这台电脑的浏览器里。
+
+- 单文件 62 KB（gzip 21 KB），无框架、无运行时依赖，双击 `index.html` 也能跑
+- 语音双路：浏览器自带（零配置）/ 火山豆包（走自带 Worker，音色和识别更稳）
+- 三套皮肤、三种摆放、自动按屏宽切密度；所有 UI 在 Shadow DOM 里，不会污染课件样式
+
+## 三十秒开始
+
+```html
+<edu-agent name="助教" theme="warm" layout="floating"></edu-agent>
+<script src="./edu-agent.js"></script>
+```
+
+打开页面 → 点助教右上角的齿轮 → 填火山方舟 API Key → 存到这条浏览器里。
+
+![助教在课件里的样子](docs/preview.png)
+
+完整的可改模板在 [`templates/starter/`](templates/starter/)，或者下载 [edu-agent-kit.zip](edu-agent-kit.zip) 解压双击。
+
+## 能做什么
+
+| 能力 | 说明 |
+| --- | --- |
+| 流式回答 | SSE 逐字上屏，随时可停，停止保留已生成的部分 |
+| 读这一页 | 助教能读到当前页面的正文（`context-selector` 指定范围），回答跟着课件走 |
+| 课堂人设 | 学段、科目、本课要点写进配置，默认苏格拉底式：先给提示，不直接报答案 |
+| 语音输入 | 点一下开录，说完再点一次；转写结果进输入框，可以改了再发 |
+| 语音播报 | 逐句朗读，可随时停；和录音互斥，避免自己录自己 |
+| 皮肤 | `warm` 米黄 / `ink` 宣纸墨 / `lab` 深色实验室，强调色一个变量换掉 |
+| 摆放 | `floating` 悬浮球 / `sidebar` 贴边抽屉 / `inline` 直接嵌进页面 |
+
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `dist/edu-agent.js` | 构建产物，唯一需要发给老师的东西 |
+| `templates/starter/` | 教学页模板，改三处就能用 |
+| `demo/` | 一页真课件（光合作用），演示怎么配 |
+| `src/` | 源码，按职责拆开 |
+| `server/worker/` | 火山语音与方舟透传的 Cloudflare Worker |
+| `docs/` | 接入、语音、常见问题 |
+| `SPEC.md` | 接口与行为规格（开发者看） |
+
+## 开发
+
+```bash
+pnpm install
+npx vite build && node scripts/sync-template.mjs   # 构建并同步模板副本
+node scripts/mock-ark.mjs 8891                     # 本地假方舟，联调流式与错误分支
+npx tsc --noEmit                                   # 类型检查
+node scripts/pack.mjs                              # 打 zip
+```
+
+`scripts/mock-ark.mjs` 完全不连模型：把设置里的「接口地址」临时改成 `http://127.0.0.1:8891/api/v3` 就能试。
+
+## 配置优先级
+
+`默认值` ← `标签属性` ← `config.json` ← `页面设置面板保存的值`
+
+老师改过的值优先级最高，不会被标签覆盖；想全部重置用设置里的「恢复默认」。
+
+## 关于密钥
+
+- 密钥只写浏览器 `localStorage`，不写进 HTML、不进 git、不打日志
+- 页面导出的配置文件默认去掉密钥
+- 浏览器直连方舟，密钥会出现在网络请求里——公开部署给陌生人用的站点，请改用 `server/worker` 里的 `/chat` 透传，把密钥留在服务端
+- 火山 ASR/TTS 在浏览器里加不了鉴权头，必须经 Worker 转发
+
+## 致谢
+
+交互方案参考了 [deep-chat](https://github.com/OvidijusParsiunas/deep-chat)（Web Component 单文件嵌入）、Vercel Chatbot（停止/重试的状态切换）与 [talky](https://github.com/archibate/talky)（按住开流、松手收尾包的语音流程）；实现全部重写，未拷贝其代码。
+
+## 许可
+
+MIT
